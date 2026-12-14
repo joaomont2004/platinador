@@ -1,14 +1,32 @@
 import Link from "next/link";
+import { Suspense } from "react";
+import type { Locale } from "@/i18n/config";
+import type { Dictionary } from "@/i18n/dictionaries";
+import { localePath } from "@/i18n/urls";
+import { UserNav } from "./user-nav";
 
-export function SiteHeader() {
+export function SiteHeader({ lang, dict }: { lang: Locale; dict: Dictionary }) {
+  const other: Locale = lang === "pt" ? "en" : "pt";
   return (
     <header className="border-b">
       <div className="mx-auto flex h-14 max-w-7xl items-center justify-between px-4">
-        <Link href="/" className="text-lg font-semibold tracking-tight">
-          Platinador
+        <Link
+          href={localePath(lang)}
+          className="text-lg font-semibold tracking-tight"
+        >
+          {dict.site.name}
         </Link>
-        <nav className="text-muted-foreground text-sm">
-          {/* Login Steam entra na Fase 1 */}
+        <nav className="text-muted-foreground flex items-center gap-4 text-sm">
+          <Link
+            href={localePath(other)}
+            hrefLang={other === "pt" ? "pt-BR" : "en"}
+            className="hover:underline"
+          >
+            {dict.site.otherLanguage}
+          </Link>
+          <Suspense fallback={<span className="inline-block h-6 w-28" />}>
+            <UserNav lang={lang} dict={dict} />
+          </Suspense>
         </nav>
       </div>
     </header>

@@ -10,6 +10,7 @@ const nextConfig: NextConfig = {
         headers: securityHeaders(
           process.env.NODE_ENV !== "production",
           Boolean(process.env.NEXT_PUBLIC_ADSENSE_CLIENT?.trim()),
+          Boolean(process.env.NEXT_PUBLIC_GA_ID?.trim()),
         ),
       },
     ];

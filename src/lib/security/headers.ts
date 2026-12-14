@@ -31,8 +31,22 @@ const googleAdsMedia = [
   "https://*.gstatic.com",
 ];
 
-export function contentSecurityPolicy(isDev: boolean, ads = false): string {
-  const a = (list: string[]) => (ads ? list : []);
+/** Hosts do GA4. */
+const googleAnalytics = [
+  "https://www.googletagmanager.com",
+  "https://*.google-analytics.com",
+  "https://*.analytics.google.com",
+];
+
+export function contentSecurityPolicy(
+  isDev: boolean,
+  ads = false,
+  analytics = false,
+): string {
+  const a = (list: string[]) => [
+    ...(ads ? list : []),
+    ...(analytics ? googleAnalytics : []),
+  ];
   const directives: Record<string, string[]> = {
     "default-src": ["'self'"],
     "script-src": [
@@ -64,11 +78,15 @@ export function contentSecurityPolicy(isDev: boolean, ads = false): string {
     .join("; ");
 }
 
-export function securityHeaders(isDev: boolean, ads = false) {
+export function securityHeaders(
+  isDev: boolean,
+  ads = false,
+  analytics = false,
+) {
   return [
     {
       key: "Content-Security-Policy",
-      value: contentSecurityPolicy(isDev, ads),
+      value: contentSecurityPolicy(isDev, ads, analytics),
     },
     {
       key: "Strict-Transport-Security",

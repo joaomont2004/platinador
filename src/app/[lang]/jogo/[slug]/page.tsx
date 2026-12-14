@@ -1,3 +1,4 @@
+import { TrackOnMount } from "@/components/analytics";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -101,6 +102,9 @@ export default async function GamePage({
 
   return (
     <WithSidebarAd adLabel={dict.site.ad}>
+      <TrackOnMount
+        event={{ name: "guide_view", params: { app_id: game.appId } }}
+      />
       <JsonLd
         data={{
           "@context": "https://schema.org",

@@ -27,4 +27,13 @@ describe("cabeçalhos de segurança", () => {
     expect(csp).not.toMatch(/(^|\s)\*(\s|;|$)/); // nunca curinga "*" puro
     expect(csp).toContain("frame-ancestors 'none'");
   });
+  it("GA4 só entra com analytics ligado", () => {
+    expect(contentSecurityPolicy(false, false, false)).not.toContain(
+      "googletagmanager",
+    );
+    const csp = contentSecurityPolicy(false, false, true);
+    expect(csp).toContain("https://www.googletagmanager.com");
+    expect(csp).toContain("frame-src 'none'");
+    expect(csp).not.toContain("googlesyndication");
+  });
 });

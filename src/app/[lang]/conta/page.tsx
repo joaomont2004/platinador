@@ -1,3 +1,4 @@
+import { TrackFromQuery } from "@/components/analytics";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
@@ -33,6 +34,7 @@ export default async function AccountPage({
   const dict = getDictionary(lang);
   return (
     <WithSidebarAd adLabel={dict.site.ad}>
+      <TrackFromQuery />
       <h1 className="text-3xl font-bold tracking-tight">{dict.auth.account}</h1>
       <Suspense
         fallback={

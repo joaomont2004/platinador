@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { cn } from "@/lib/utils";
 import { loadProgress } from "./progress-store";
+import { track } from "@/lib/analytics/events";
 
 export type ChecklistItem = {
   id: number;
@@ -145,6 +146,7 @@ export function Checklist({
           return s;
         });
       apply(next); // otimista
+      track({ name: "item_checked", params: { app_id: appId, checked: next } });
       setError(false);
       if (server.status !== "user") return;
       try {

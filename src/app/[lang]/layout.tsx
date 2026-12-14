@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import { notFound } from "next/navigation";
+import { Analytics } from "@/components/analytics";
 import { ConsentBanner } from "@/components/consent-banner";
 import { SiteFooter } from "@/components/layout/site-footer";
 import { SiteHeader } from "@/components/layout/site-header";
@@ -58,6 +59,7 @@ export default async function RootLayout({
         <SiteHeader lang={lang} dict={dict} />
         <div className="flex-1">{children}</div>
         <SiteFooter lang={lang} dict={dict} />
+        <Analytics />
         <ConsentBanner
           t={dict.site.consent}
           policyHref={localePath(lang, "/privacidade")}

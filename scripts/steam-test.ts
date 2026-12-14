@@ -111,9 +111,10 @@ async function main() {
     return `${done}/${list.length} desbloqueadas`;
   });
 
+  // filetype=10 = k_PFI_MatchingFileType_AllGuides (9 é Greenlight)
   await check("IPublishedFileService/QueryFiles (guias)", async () => {
     const d: any = await getJson(
-      `${API}/IPublishedFileService/QueryFiles/v1/?key=${needKey()}&appid=${appId}&filetype=9&query_type=0&numperpage=5&return_metadata=1&return_vote_data=1`,
+      `${API}/IPublishedFileService/QueryFiles/v1/?key=${needKey()}&appid=${appId}&filetype=10&query_type=0&numperpage=5&return_metadata=1&return_vote_data=1`,
     );
     const files = d.response?.publishedfiledetails ?? [];
     if (!files.length)

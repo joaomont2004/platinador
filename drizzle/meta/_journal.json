@@ -15,6 +15,13 @@
       "when": 1797260424504,
       "tag": "0001_lyrical_kitty_pryde",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1797261319355,
+      "tag": "0002_fast_wild_child",
+      "breakpoints": true
     }
   ]
 }

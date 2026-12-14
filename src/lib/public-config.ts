@@ -16,6 +16,6 @@ export const publicConfig = {
     sidebar: process.env.NEXT_PUBLIC_AD_SLOT_SIDEBAR?.trim() ?? "",
     inContent: process.env.NEXT_PUBLIC_AD_SLOT_IN_CONTENT?.trim() ?? "",
   },
-  contactEmail:
-    process.env.NEXT_PUBLIC_CONTACT_EMAIL?.trim() || "contato@platinador.com",
+  /** E-mail público de contato; vazio = páginas legais apontam para /contato. */
+  contactEmail: process.env.NEXT_PUBLIC_CONTACT_EMAIL?.trim() || null,
 };

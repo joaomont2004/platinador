@@ -1,7 +1,8 @@
 import type { Locale } from "@/i18n/config";
 
 /**
- * Textos legais em Markdown. "{email}" é trocado pelo e-mail de contato.
+ * Textos legais em Markdown. "{email}" vira o e-mail de contato (ou um link
+ * para /contato enquanto não há e-mail) e "{contactLine}" a frase de contato.
  * Revisar com um profissional antes do lançamento; atualizar UPDATED_AT ao mudar.
  */
 export const LEGAL_UPDATED_AT = "2026-12-14";
@@ -47,7 +48,7 @@ Não vendemos dados. Usamos fornecedores que processam dados em nosso nome: hosp
 
 ## Seus direitos
 
-Você pode acessar, corrigir, exportar e apagar seus dados, além de revogar o consentimento. Em **Minha conta** você apaga a conta e todo o progresso na hora. Para outros pedidos, escreva para {email}.
+Você pode acessar, corrigir, exportar e apagar seus dados, além de revogar o consentimento. Em **Minha conta** você apaga a conta e todo o progresso na hora. Para outros pedidos, use {email}.
 
 ## Retenção
 
@@ -115,7 +116,7 @@ Cada guia é escrito e revisado por nós a partir de jogo próprio e de fontes c
 
 Somos um projeto independente, sem ligação com a Valve ou com as desenvolvedoras dos jogos. O site se mantém com anúncios exibidos só com o seu consentimento.
 
-Encontrou um erro num guia? Escreva para {email}.
+Encontrou um erro num guia? Fale com a gente: {email}.
 `,
   },
   contato: {
@@ -123,7 +124,7 @@ Encontrou um erro num guia? Escreva para {email}.
     description:
       "Fale com o Platinador: correções em guias, privacidade e parcerias.",
     body: `
-Escreva para **{email}**.
+{contactLine}
 
 - **Correção em guia:** diga o jogo, a conquista ou etapa e o que está errado.
 - **Privacidade e dados:** pedidos sobre seus dados pessoais (LGPD). Lembre que você pode apagar a conta sozinho em Minha conta.
@@ -170,7 +171,7 @@ We don't sell data. We use providers that process data on our behalf: hosting (V
 
 ## Your rights
 
-You can access, correct, export and delete your data, and withdraw consent. Under **My account** you can delete your account and all progress instantly. For anything else, email {email}.
+You can access, correct, export and delete your data, and withdraw consent. Under **My account** you can delete your account and all progress instantly. For anything else, use {email}.
 
 ## Retention
 
@@ -238,7 +239,7 @@ Each guide is written and reviewed by us from our own playthroughs and the sourc
 
 We're an independent project, not connected to Valve or the game developers. The site is supported by ads shown only with your consent.
 
-Found a mistake in a guide? Email {email}.
+Found a mistake in a guide? Reach us via {email}.
 `,
   },
   contato: {
@@ -246,7 +247,7 @@ Found a mistake in a guide? Email {email}.
     description:
       "Reach Platinador: guide corrections, privacy and partnerships.",
     body: `
-Email **{email}**.
+{contactLine}
 
 - **Guide corrections:** tell us the game, the achievement or step and what's wrong.
 - **Privacy and data:** requests about your personal data. Remember you can delete your account yourself under My account.
@@ -257,13 +258,32 @@ We reply within 5 business days.
   },
 };
 
-export function getLegalDoc(lang: Locale, doc: LegalDoc, email: string): Doc {
+export function getLegalDoc(
+  lang: Locale,
+  doc: LegalDoc,
+  email: string | null,
+): Doc {
   const d = (lang === "pt" ? pt : en)[doc];
+  const pt_ = lang === "pt";
+  const mail = email ? `[${email}](mailto:${email})` : null;
+  const contactLine = mail
+    ? pt_
+      ? `Escreva para **${mail}**.`
+      : `Email **${mail}**.`
+    : pt_
+      ? "O e-mail de contato será publicado aqui em breve."
+      : "A contact email will be published here soon.";
+  const emailRef =
+    mail ??
+    (pt_
+      ? "a nossa [página de contato](/pt/contato)"
+      : "our [contact page](/en/contato)");
   return {
     ...d,
     body: d.body
       .trim()
-      .replaceAll("{email}", `[${email}](mailto:${email})`)
+      .replaceAll("{contactLine}", contactLine)
+      .replaceAll("{email}", emailRef)
       .replaceAll("{updated}", LEGAL_UPDATED_AT),
   };
 }

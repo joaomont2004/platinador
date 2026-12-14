@@ -47,6 +47,9 @@ export function contentSecurityPolicy(
     ...(ads ? list : []),
     ...(analytics ? googleAnalytics : []),
   ];
+  const sentry = process.env.NEXT_PUBLIC_SENTRY_DSN
+    ? ["https://*.ingest.sentry.io", "https://*.ingest.us.sentry.io"]
+    : [];
   const directives: Record<string, string[]> = {
     "default-src": ["'self'"],
     "script-src": [
@@ -64,7 +67,12 @@ export function contentSecurityPolicy(
       ...a(googleAdsMedia),
     ],
     "font-src": ["'self'", "data:"],
-    "connect-src": ["'self'", ...(isDev ? ["ws:"] : []), ...a(googleAds)],
+    "connect-src": [
+      "'self'",
+      ...sentry,
+      ...(isDev ? ["ws:"] : []),
+      ...a(googleAds),
+    ],
     "frame-src": ads ? googleAdsMedia : ["'none'"],
     "frame-ancestors": ["'none'"],
     "object-src": ["'none'"],

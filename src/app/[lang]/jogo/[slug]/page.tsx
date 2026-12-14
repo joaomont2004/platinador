@@ -183,7 +183,10 @@ export default async function GamePage({
           {dict.game.achievements} ({achievements.length})
         </h2>
         <AchievementList
+          appId={game.appId}
           labels={{
+            unlocked: dict.game.unlocked,
+            hideUnlocked: dict.game.hideUnlocked,
             search: dict.game.search,
             allTags: dict.game.allTags,
             noResults: dict.game.noResults,

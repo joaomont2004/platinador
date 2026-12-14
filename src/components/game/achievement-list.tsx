@@ -1,7 +1,8 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { cn } from "@/lib/utils";
+import { loadProgress } from "./progress-store";
 
 export type AchievementItem = {
   id: number;
@@ -21,6 +22,8 @@ type Labels = {
   spoiler: string;
   globalPercent: string;
   hidden: string;
+  unlocked: string;
+  hideUnlocked: string;
   tags: Record<string, string>;
 };
 
@@ -30,12 +33,26 @@ function normalize(s: string) {
 
 /** Lista com filtro por tag, busca e spoiler oculto para conquistas secretas. */
 export function AchievementList({
+  appId,
   items,
   labels,
 }: {
+  appId: number;
   items: AchievementItem[];
   labels: Labels;
 }) {
+  // Desbloqueadas na Steam (último sync) aparecem marcadas.
+  const [unlocked, setUnlocked] = useState<Set<number>>(new Set());
+  const [hideUnlocked, setHideUnlocked] = useState(false);
+  useEffect(() => {
+    let cancelled = false;
+    loadProgress(appId).then((d) => {
+      if (!cancelled && d.loggedIn) setUnlocked(new Set(d.unlocked));
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [appId]);
   const [query, setQuery] = useState("");
   const [tag, setTag] = useState<string | null>(null);
   const [revealed, setRevealed] = useState<Set<number>>(new Set());
@@ -52,6 +69,7 @@ export function AchievementList({
     const q = normalize(query.trim());
     return items.filter((i) => {
       if (tag && !i.tags.includes(tag)) return false;
+      if (hideUnlocked && unlocked.has(i.id)) return false;
       if (!q) return true;
       // Secretas não revelam o texto na busca.
       const text =
@@ -60,7 +78,7 @@ export function AchievementList({
           : `${i.name} ${i.description ?? ""} ${i.tip ?? ""}`;
       return normalize(text).includes(q);
     });
-  }, [items, query, tag, revealed]);
+  }, [items, query, tag, revealed, hideUnlocked, unlocked]);
 
   return (
     <div>
@@ -98,14 +116,31 @@ export function AchievementList({
         )}
       </div>
 
+      {unlocked.size > 0 && (
+        <label className="mt-3 flex items-center gap-2 text-sm">
+          <input
+            type="checkbox"
+            checked={hideUnlocked}
+            onChange={(e) => setHideUnlocked(e.target.checked)}
+            className="size-4"
+          />
+          {labels.hideUnlocked} ({unlocked.size}/{items.length})
+        </label>
+      )}
+
       {visible.length === 0 ? (
         <p className="text-muted-foreground mt-6 text-sm">{labels.noResults}</p>
       ) : (
         <ul className="mt-4 divide-y rounded-lg border">
           {visible.map((a) => {
-            const secret = a.hidden && !revealed.has(a.id);
+            const done = unlocked.has(a.id);
+            // Já desbloqueada: não é mais spoiler para quem a tem.
+            const secret = a.hidden && !revealed.has(a.id) && !done;
             return (
-              <li key={a.id} className="flex gap-3 p-3">
+              <li
+                key={a.id}
+                className={cn("flex gap-3 p-3", done && "bg-emerald-500/5")}
+              >
                 {a.iconUrl ? (
                   // eslint-disable-next-line @next/next/no-img-element -- ícone da CDN da Steam
                   <img
@@ -133,7 +168,14 @@ export function AchievementList({
                     </button>
                   ) : (
                     <>
-                      <p className="font-medium">{a.name}</p>
+                      <p className="font-medium">
+                        {a.name}
+                        {done && (
+                          <span className="ml-2 rounded bg-emerald-500/15 px-1.5 py-0.5 text-xs font-normal text-emerald-800 dark:text-emerald-200">
+                            ✓ {labels.unlocked}
+                          </span>
+                        )}
+                      </p>
                       <p className="text-muted-foreground text-sm">
                         {a.description ?? labels.hidden}
                       </p>

@@ -1,5 +1,9 @@
 import { describe, expect, it, vi } from "vitest";
-import { createSteamClient, SteamHttpError } from "./client";
+import {
+  createSteamClient,
+  PrivateProfileError,
+  SteamHttpError,
+} from "./client";
 
 const json = (body: unknown, status = 200, headers: HeadersInit = {}) =>
   new Response(JSON.stringify(body), { status, headers });
@@ -88,5 +92,54 @@ describe("cliente Steam", () => {
     const { client, onApiCall } = setup([json({ "10": { success: false } })]);
     await expect(client.getAppDetails(10, "english")).resolves.toBeNull();
     expect(onApiCall).not.toHaveBeenCalled();
+  });
+
+  it("biblioteca privada (response vazio) vira PrivateProfileError", async () => {
+    const { client } = setup([json({ response: {} })]);
+    await expect(client.getOwnedGames("1")).rejects.toThrow(
+      PrivateProfileError,
+    );
+  });
+
+  it("biblioteca pública mapeia jogos", async () => {
+    const { client } = setup([
+      json({
+        response: {
+          game_count: 1,
+          games: [{ appid: 10, name: "X", playtime_forever: 90 }],
+        },
+      }),
+    ]);
+    await expect(client.getOwnedGames("1")).resolves.toEqual([
+      { appId: 10, name: "X", playtimeMinutes: 90, iconHash: null },
+    ]);
+  });
+
+  it("conquistas do jogador: 403 = privado, 400 = sem stats", async () => {
+    await expect(
+      setup([json({}, 403)]).client.getPlayerAchievements("1", 10),
+    ).rejects.toThrow(PrivateProfileError);
+    await expect(
+      setup([json({}, 400)]).client.getPlayerAchievements("1", 10),
+    ).resolves.toBeNull();
+  });
+
+  it("conquistas do jogador: só achieved=1 têm data", async () => {
+    const { client } = setup([
+      json({
+        playerstats: {
+          success: true,
+          achievements: [
+            { apiname: "A", achieved: 1, unlocktime: 1700000000 },
+            { apiname: "B", achieved: 0, unlocktime: 0 },
+          ],
+        },
+      }),
+    ]);
+    const list = await client.getPlayerAchievements("1", 10);
+    expect(list?.[0].unlockedAt?.toISOString()).toBe(
+      "2023-11-14T22:13:20.000Z",
+    );
+    expect(list?.[1].unlockedAt).toBeNull();
   });
 });

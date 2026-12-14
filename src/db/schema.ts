@@ -26,6 +26,14 @@ export const users = pgTable("users", {
   avatarUrl: text("avatar_url"),
   role: userRole("role").notNull().default("user"),
   publicProfile: boolean("public_profile").notNull().default(false),
+  /** Endereço do perfil público (/u/<handle>); criado ao ligar o perfil. */
+  handle: text("handle").unique(),
+  /** Último sync com a Steam (cooldown de 10 min). */
+  steamSyncedAt: timestamp("steam_synced_at", { withTimezone: true }),
+  /** "Detalhes de jogo" privados na Steam (detectado no sync). */
+  steamProfilePrivate: boolean("steam_profile_private")
+    .notNull()
+    .default(false),
   createdAt: timestamp("created_at", { withTimezone: true })
     .notNull()
     .defaultNow(),
@@ -278,3 +286,42 @@ export const rateLimits = pgTable("rate_limits", {
 });
 
 export type Item = typeof items.$inferSelect;
+
+// ---------------------------------------------------------------------------
+// Fase 6: sync com a Steam
+
+/** Conquistas desbloqueadas na Steam (só de jogos que temos no banco). */
+export const userAchievements = pgTable(
+  "user_achievements",
+  {
+    userId: uuid("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    achievementId: integer("achievement_id")
+      .notNull()
+      .references(() => achievements.id, { onDelete: "cascade" }),
+    unlockedAt: timestamp("unlocked_at", { withTimezone: true }),
+  },
+  (t) => [primaryKey({ columns: [t.userId, t.achievementId] })],
+);
+
+/** Biblioteca do usuário (GetOwnedGames) com o resumo de conquistas. */
+export const userGames = pgTable(
+  "user_games",
+  {
+    userId: uuid("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    appId: integer("app_id").notNull(),
+    name: text("name").notNull(),
+    playtimeMinutes: integer("playtime_minutes").notNull().default(0),
+    iconHash: text("icon_hash"),
+    /** null = não consultado neste sync (jogo pouco jogado, sem guia). */
+    unlocked: integer("unlocked"),
+    total: integer("total"),
+    syncedAt: timestamp("synced_at", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+  },
+  (t) => [primaryKey({ columns: [t.userId, t.appId] })],
+);

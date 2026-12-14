@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { cn } from "@/lib/utils";
+import { loadProgress } from "./progress-store";
 
 export type ChecklistItem = {
   id: number;
@@ -113,26 +114,15 @@ export function Checklist({
     let cancelled = false;
     (async () => {
       const local = readLocal(appId);
-      try {
-        const res = await fetch(`/api/progress?appId=${appId}`, {
-          credentials: "same-origin",
-        });
-        const data = (await res.json()) as
-          | { loggedIn: false }
-          | { loggedIn: true; checked: number[]; csrf: string };
-        if (cancelled) return;
-        if (data.loggedIn) {
-          const mine = new Set(data.checked);
-          setChecked(mine);
-          setServer({ status: "user", csrf: data.csrf });
-          const known = new Set(items.map((i) => i.id));
-          setPendingImport(
-            local.filter((id) => known.has(id) && !mine.has(id)),
-          );
-          return;
-        }
-      } catch {
-        // offline: trata como visitante
+      const data = await loadProgress(appId);
+      if (cancelled) return;
+      if (data.loggedIn) {
+        const mine = new Set(data.checked);
+        setChecked(mine);
+        setServer({ status: "user", csrf: data.csrf });
+        const known = new Set(items.map((i) => i.id));
+        setPendingImport(local.filter((id) => known.has(id) && !mine.has(id)));
+        return;
       }
       if (cancelled) return;
       setChecked(new Set(local));

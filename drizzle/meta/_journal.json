@@ -36,6 +36,13 @@
       "when": 1797261987671,
       "tag": "0004_massive_ikaris",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1797262265234,
+      "tag": "0005_shocking_molten_man",
+      "breakpoints": true
     }
   ]
 }

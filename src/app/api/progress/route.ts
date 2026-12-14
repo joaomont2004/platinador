@@ -3,7 +3,11 @@ import { env } from "@/env";
 import { currentSessionId } from "@/lib/auth/session";
 import { getCurrentUser } from "@/lib/auth/dal";
 import { handleToggle } from "@/lib/progress/handlers";
-import { checkedItemIds, progressDeps } from "@/lib/progress/server";
+import {
+  checkedItemIds,
+  progressDeps,
+  unlockedAchievementIds,
+} from "@/lib/progress/server";
 import { csrfTokenFor } from "@/lib/security/csrf";
 
 const noStore = { "Cache-Control": "private, no-store" };
@@ -22,10 +26,15 @@ export async function GET(request: NextRequest) {
   if (!user || !sessionId) {
     return Response.json({ loggedIn: false }, { headers: noStore });
   }
+  const [checked, unlocked] = await Promise.all([
+    checkedItemIds(user.id, appId),
+    unlockedAchievementIds(user.id, appId),
+  ]);
   return Response.json(
     {
       loggedIn: true,
-      checked: await checkedItemIds(user.id, appId),
+      checked,
+      unlocked,
       csrf: csrfTokenFor(sessionId, env().SESSION_SECRET),
     },
     { headers: noStore },

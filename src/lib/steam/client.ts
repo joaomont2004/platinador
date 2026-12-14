@@ -104,6 +104,53 @@ const playerSummaries = z.object({
   }),
 });
 
+const ownedGamesResponse = z.object({
+  response: z.object({
+    game_count: z.number().optional(),
+    games: z
+      .array(
+        z.object({
+          appid: z.number(),
+          name: z.string().optional(),
+          playtime_forever: z.number().optional(),
+          img_icon_url: z.string().optional(),
+        }),
+      )
+      .optional(),
+  }),
+});
+export type OwnedGame = {
+  appId: number;
+  name: string;
+  playtimeMinutes: number;
+  iconHash: string | null;
+};
+
+const playerAchievementsResponse = z.object({
+  playerstats: z.object({
+    success: z.boolean().optional(),
+    error: z.string().optional(),
+    achievements: z
+      .array(
+        z.object({
+          apiname: z.string(),
+          achieved: z.number(),
+          unlocktime: z.number().optional(),
+        }),
+      )
+      .optional(),
+  }),
+});
+export type PlayerAchievement = { apiName: string; unlockedAt: Date | null };
+
+/** "Detalhes de jogo" privados (ou perfil privado) na Steam. */
+export class PrivateProfileError extends Error {
+  constructor() {
+    super("Perfil ou detalhes de jogo privados na Steam");
+    this.name = "PrivateProfileError";
+  }
+}
+
 // --- Cliente -----------------------------------------------------------------
 
 export function createSteamClient(opts: SteamClientOptions) {
@@ -216,6 +263,64 @@ export function createSteamClient(opts: SteamClientOptions) {
       if (!entry?.success) return null;
       const parsed = appDetailsData.safeParse(entry.data);
       return parsed.success ? parsed.data : null;
+    },
+
+    /** Biblioteca; lança PrivateProfileError se os detalhes forem privados. */
+    async getOwnedGames(steamId: string): Promise<OwnedGame[]> {
+      const raw = await webApi("IPlayerService/GetOwnedGames/v1/", {
+        steamid: steamId,
+        include_appinfo: 1,
+        include_played_free_games: 1,
+      });
+      const r = ownedGamesResponse.parse(raw).response;
+      // Privado: a Steam devolve "response": {} sem game_count.
+      if (r.game_count === undefined) throw new PrivateProfileError();
+      return (r.games ?? []).map((g) => ({
+        appId: g.appid,
+        name: g.name ?? `App ${g.appid}`,
+        playtimeMinutes: g.playtime_forever ?? 0,
+        iconHash: g.img_icon_url || null,
+      }));
+    },
+
+    /**
+     * Conquistas desbloqueadas de um jogo; null se o jogo não tem stats.
+     * Lança PrivateProfileError se o perfil for privado.
+     */
+    async getPlayerAchievements(
+      steamId: string,
+      appId: number,
+    ): Promise<PlayerAchievement[] | null> {
+      let raw: unknown;
+      try {
+        raw = await webApi("ISteamUserStats/GetPlayerAchievements/v1/", {
+          steamid: steamId,
+          appid: appId,
+        });
+      } catch (err) {
+        if (err instanceof SteamHttpError && err.status === 403) {
+          throw new PrivateProfileError();
+        }
+        // 400 = jogo sem conquistas/stats
+        if (err instanceof SteamHttpError && err.status === 400) return null;
+        throw err;
+      }
+      const stats = playerAchievementsResponse.parse(raw).playerstats;
+      if (stats.success === false) {
+        if (/not public/i.test(stats.error ?? "")) {
+          throw new PrivateProfileError();
+        }
+        return null;
+      }
+      return (stats.achievements ?? []).map((a) => ({
+        apiName: a.apiname,
+        unlockedAt:
+          a.achieved === 1
+            ? a.unlocktime
+              ? new Date(a.unlocktime * 1000)
+              : new Date(0)
+            : null,
+      }));
     },
 
     async getPlayerSummaries(steamIds: string[]) {

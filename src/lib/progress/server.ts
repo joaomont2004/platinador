@@ -1,7 +1,7 @@
 import "server-only";
 import { and, eq, inArray } from "drizzle-orm";
 import { db } from "@/db";
-import { items, userItems } from "@/db/schema";
+import { achievements, items, userAchievements, userItems } from "@/db/schema";
 import { appUrl, env } from "@/env";
 import { getCurrentUser } from "@/lib/auth/dal";
 import { currentSessionId } from "@/lib/auth/session";
@@ -61,5 +61,20 @@ export async function checkedItemIds(userId: string, appId: number) {
     .from(userItems)
     .innerJoin(items, eq(items.id, userItems.itemId))
     .where(and(eq(userItems.userId, userId), eq(items.appId, appId)));
+  return rows.map((r) => r.id);
+}
+
+/** Conquistas do jogo já desbloqueadas na Steam (do último sync). */
+export async function unlockedAchievementIds(userId: string, appId: number) {
+  const rows = await db
+    .select({ id: userAchievements.achievementId })
+    .from(userAchievements)
+    .innerJoin(
+      achievements,
+      eq(achievements.id, userAchievements.achievementId),
+    )
+    .where(
+      and(eq(userAchievements.userId, userId), eq(achievements.appId, appId)),
+    );
   return rows.map((r) => r.id);
 }

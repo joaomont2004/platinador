@@ -1,29 +1,45 @@
 import type { Metadata } from "next";
+import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { WithSidebarAd } from "@/components/layout/with-sidebar-ad";
 import { Button } from "@/components/ui/button";
+import { hasLocale } from "@/i18n/config";
+import { getDictionary, type Dictionary } from "@/i18n/dictionaries";
 import { logout, logoutEverywhere } from "@/lib/auth/actions";
 import { requireUser } from "@/lib/auth/dal";
 
-export const metadata: Metadata = {
-  title: "Minha conta",
-  robots: { index: false },
-};
+export async function generateMetadata({
+  params,
+}: PageProps<"/[lang]/conta">): Promise<Metadata> {
+  const { lang } = await params;
+  if (!hasLocale(lang)) return {};
+  return {
+    title: getDictionary(lang).auth.account,
+    robots: { index: false },
+  };
+}
 
-export default function AccountPage() {
+export default async function AccountPage({
+  params,
+}: PageProps<"/[lang]/conta">) {
+  const { lang } = await params;
+  if (!hasLocale(lang)) notFound();
+  const dict = getDictionary(lang);
   return (
-    <WithSidebarAd>
-      <h1 className="text-3xl font-bold tracking-tight">Minha conta</h1>
+    <WithSidebarAd adLabel={dict.site.ad}>
+      <h1 className="text-3xl font-bold tracking-tight">{dict.auth.account}</h1>
       <Suspense
-        fallback={<p className="text-muted-foreground mt-6">Carregando…</p>}
+        fallback={
+          <p className="text-muted-foreground mt-6">{dict.auth.loading}</p>
+        }
       >
-        <Account />
+        <Account dict={dict} />
       </Suspense>
     </WithSidebarAd>
   );
 }
 
-async function Account() {
+async function Account({ dict }: { dict: Dictionary }) {
   const user = await requireUser();
   return (
     <div className="mt-6 space-y-6">
@@ -48,12 +64,12 @@ async function Account() {
       <div className="flex flex-wrap gap-3">
         <form action={logout}>
           <Button type="submit" variant="outline">
-            Sair
+            {dict.auth.signOut}
           </Button>
         </form>
         <form action={logoutEverywhere}>
           <Button type="submit" variant="destructive">
-            Sair de todas as sessões
+            {dict.auth.signOutAll}
           </Button>
         </form>
       </div>

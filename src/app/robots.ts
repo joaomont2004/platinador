@@ -1,0 +1,19 @@
+import type { MetadataRoute } from "next";
+import { env } from "@/env";
+
+export default function robots(): MetadataRoute.Robots {
+  const base = env().APP_URL;
+  // Previews da Vercel nunca devem ser indexados.
+  const isPreview =
+    process.env.VERCEL_ENV && process.env.VERCEL_ENV !== "production";
+  return {
+    rules: isPreview
+      ? { userAgent: "*", disallow: "/" }
+      : {
+          userAgent: "*",
+          allow: "/",
+          disallow: ["/auth/", "/api/", "/pt/conta", "/en/conta"],
+        },
+    sitemap: `${base}/sitemap.xml`,
+  };
+}

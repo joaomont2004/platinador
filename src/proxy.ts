@@ -1,16 +1,28 @@
 import { NextResponse, type NextRequest } from "next/server";
+import { hasLocale, pickLocale } from "@/i18n/config";
 import { SESSION_COOKIE, sessionCookieOptions } from "@/lib/auth/cookie-config";
 
 /**
- * Checagem otimista (só olha o cookie, sem banco): manda para o login quem
- * abre área logada sem cookie, e renova o maxAge do cookie (sessão
- * deslizante). A validação real fica em lib/auth/dal.ts.
+ * - Sem prefixo de idioma: redireciona para /pt ou /en (Accept-Language).
+ * - Área logada sem cookie: manda para o login (checagem otimista, sem banco;
+ *   a validação real fica em lib/auth/dal.ts).
+ * - Renova o maxAge do cookie de sessão (sessão deslizante).
  */
 export function proxy(request: NextRequest) {
-  const cookie = request.cookies.get(SESSION_COOKIE)?.value;
-  const { pathname } = request.nextUrl;
+  const { pathname, search } = request.nextUrl;
+  const first = pathname.split("/")[1] ?? "";
 
-  if (!cookie && pathname.startsWith("/conta")) {
+  if (!hasLocale(first)) {
+    const locale = pickLocale(request.headers.get("accept-language"));
+    const url = new URL(
+      `/${locale}${pathname === "/" ? "" : pathname}${search}`,
+      request.url,
+    );
+    return NextResponse.redirect(url, 308);
+  }
+
+  const cookie = request.cookies.get(SESSION_COOKIE)?.value;
+  if (!cookie && /^\/(pt|en)\/conta(\/|$)/.test(pathname)) {
     return NextResponse.redirect(new URL("/auth/steam", request.url));
   }
 
@@ -22,5 +34,6 @@ export function proxy(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/((?!_next/static|_next/image|favicon.ico|auth/).*)"],
+  // Tudo menos internos, rotas de API/auth e arquivos com extensão.
+  matcher: ["/((?!_next/|api/|auth/|.*\\.[a-z0-9]+$).*)"],
 };

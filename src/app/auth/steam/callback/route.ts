@@ -42,5 +42,5 @@ export async function GET(request: NextRequest) {
     .returning({ id: users.id });
 
   await createSession(user.id, request.headers.get("user-agent"));
-  return NextResponse.redirect(new URL("/conta", appUrl), 303);
+  return NextResponse.redirect(new URL("/conta", appUrl), 303); // o proxy acrescenta o idioma
 }

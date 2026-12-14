@@ -5,6 +5,8 @@ type AdSlotProps = {
   slot: string;
   width: number;
   height: number;
+  /** Texto do espaço reservado, no idioma da página. */
+  label: string;
   className?: string;
 };
 
@@ -12,10 +14,10 @@ type AdSlotProps = {
  * Espaço reservado para anúncio com tamanho fixo, para não causar CLS.
  * Na Fase 10 o conteúdo passa a ser o AdSense, carregado só após consentimento.
  */
-export function AdSlot({ slot, width, height, className }: AdSlotProps) {
+export function AdSlot({ slot, width, height, label, className }: AdSlotProps) {
   return (
     <aside
-      aria-label="Publicidade"
+      aria-label={label}
       data-ad-slot={slot}
       style={{ width, height }}
       className={cn(
@@ -23,7 +25,7 @@ export function AdSlot({ slot, width, height, className }: AdSlotProps) {
         className,
       )}
     >
-      Publicidade
+      {label}
     </aside>
   );
 }

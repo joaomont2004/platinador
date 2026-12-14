@@ -29,3 +29,14 @@ export async function getGameWithAchievements(slug: string) {
     .orderBy(asc(achievements.id));
   return { game, achievements: list };
 }
+
+/** Slugs dos jogos publicados (sitemap e generateStaticParams). */
+export async function getPublishedGames() {
+  "use cache";
+  cacheLife("hours");
+  cacheTag("games-published");
+  return db
+    .select({ slug: games.slug, updatedAt: games.updatedAt })
+    .from(games)
+    .where(eq(games.status, "published"));
+}

@@ -1,10 +1,9 @@
-export function SiteFooter() {
+import type { Dictionary } from "@/i18n/dictionaries";
+
+export function SiteFooter({ dict }: { dict: Dictionary }) {
   return (
     <footer className="text-muted-foreground border-t text-xs">
-      <div className="mx-auto max-w-7xl px-4 py-6">
-        Site não afiliado à Valve Corporation. Marcas pertencem aos seus
-        respectivos donos. Dados via Steam Web API.
-      </div>
+      <div className="mx-auto max-w-7xl px-4 py-6">{dict.site.footer}</div>
     </footer>
   );
 }

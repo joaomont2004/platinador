@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { AdSlot } from "@/components/ad-slot";
+import { publicConfig } from "@/lib/public-config";
 import { AchievementList } from "@/components/game/achievement-list";
 import { Checklist } from "@/components/game/checklist";
 import { GameSummary } from "@/components/game/game-summary";
@@ -182,7 +183,7 @@ export default async function GamePage({
       {/* Anúncio entre seções só no mobile (no desktop fica a lateral). */}
       <div className="mt-10 flex justify-center lg:hidden">
         <AdSlot
-          slot="in-content"
+          slot={publicConfig.adSlots.inContent}
           width={300}
           height={250}
           label={dict.site.ad}

@@ -24,6 +24,10 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const games = await getPublishedGames();
   return [
     ...entry(""),
+    ...entry("/jogos"),
+    ...["/sobre", "/contato", "/privacidade", "/termos"].flatMap((p) =>
+      entry(p),
+    ),
     ...games.flatMap((g) => entry(`/jogo/${g.slug}`, g.updatedAt)),
   ];
 }

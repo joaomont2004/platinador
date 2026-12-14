@@ -9,6 +9,24 @@ const pt = {
     footer:
       "Site não afiliado à Valve Corporation. Marcas pertencem aos seus respectivos donos. Dados via Steam Web API.",
     ad: "Publicidade",
+    legal: {
+      privacy: "Privacidade",
+      terms: "Termos de uso",
+      about: "Sobre",
+      contact: "Contato",
+      cookies: "Preferências de cookies",
+    },
+    consent: {
+      title: "Cookies e anúncios",
+      body: "Usamos um cookie essencial para o login. Com a sua permissão, também carregamos anúncios do Google (que usam cookies) para manter o site gratuito.",
+      policy: "Política de privacidade",
+      accept: "Aceitar tudo",
+      reject: "Só essenciais",
+      customize: "Personalizar",
+      ads: "Anúncios (Google AdSense)",
+      analytics: "Medição de audiência",
+      save: "Salvar escolha",
+    },
     otherLanguage: "English",
   },
   home: {
@@ -153,6 +171,24 @@ const en: Dictionary = {
     footer:
       "Not affiliated with Valve Corporation. Trademarks belong to their respective owners. Data via Steam Web API.",
     ad: "Advertisement",
+    legal: {
+      privacy: "Privacy",
+      terms: "Terms of use",
+      about: "About",
+      contact: "Contact",
+      cookies: "Cookie preferences",
+    },
+    consent: {
+      title: "Cookies and ads",
+      body: "We use one essential cookie for sign-in. With your permission we also load Google ads (which use cookies) to keep the site free.",
+      policy: "Privacy policy",
+      accept: "Accept all",
+      reject: "Essential only",
+      customize: "Customize",
+      ads: "Ads (Google AdSense)",
+      analytics: "Audience measurement",
+      save: "Save choice",
+    },
     otherLanguage: "Português",
   },
   home: {

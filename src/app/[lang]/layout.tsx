@@ -1,11 +1,13 @@
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import { notFound } from "next/navigation";
+import { ConsentBanner } from "@/components/consent-banner";
 import { SiteFooter } from "@/components/layout/site-footer";
 import { SiteHeader } from "@/components/layout/site-header";
 import { appUrl } from "@/env";
 import { hasLocale, htmlLang, locales, ogLocale } from "@/i18n/config";
 import { getDictionary } from "@/i18n/dictionaries";
+import { localePath } from "@/i18n/urls";
 import "../globals.css";
 
 const geistSans = Geist({
@@ -55,7 +57,11 @@ export default async function RootLayout({
       <body className="flex min-h-full flex-col">
         <SiteHeader lang={lang} dict={dict} />
         <div className="flex-1">{children}</div>
-        <SiteFooter dict={dict} />
+        <SiteFooter lang={lang} dict={dict} />
+        <ConsentBanner
+          t={dict.site.consent}
+          policyHref={localePath(lang, "/privacidade")}
+        />
       </body>
     </html>
   );

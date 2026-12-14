@@ -19,4 +19,12 @@ describe("cabeçalhos de segurança", () => {
     expect(keys["X-Content-Type-Options"]).toBe("nosniff");
     expect(keys["Strict-Transport-Security"]).toMatch(/max-age=\d+/);
   });
+  it("sem AdSense não libera Google; com AdSense libera só os hosts listados", () => {
+    expect(contentSecurityPolicy(false)).not.toContain("googlesyndication");
+    const csp = contentSecurityPolicy(false, true);
+    expect(csp).toContain("https://pagead2.googlesyndication.com");
+    expect(csp).toContain("frame-src https://pagead2");
+    expect(csp).not.toMatch(/(^|\s)\*(\s|;|$)/); // nunca curinga "*" puro
+    expect(csp).toContain("frame-ancestors 'none'");
+  });
 });

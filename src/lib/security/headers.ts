@@ -2,7 +2,8 @@
  * Cabeçalhos de segurança aplicados a todas as rotas (next.config.ts).
  * CSP: Next injeta scripts inline de hidratação sem nonce nas páginas
  * pré-renderizadas, então 'unsafe-inline' fica em script-src por enquanto;
- * a Fase 10 adiciona os domínios do AdSense/CMP aqui.
+ * Domínios do Google Ads só entram quando o AdSense está configurado, e o
+ * script só carrega após consentimento (components/ad-slot.tsx).
  */
 const steamImages = [
   "https://*.steamstatic.com",
@@ -11,19 +12,46 @@ const steamImages = [
   "https://steamuserimages-a.akamaihd.net",
 ];
 
-export function contentSecurityPolicy(isDev: boolean): string {
+/** Hosts do AdSense (scripts, iframes, imagens e medições). */
+const googleAds = [
+  "https://pagead2.googlesyndication.com",
+  "https://*.googlesyndication.com",
+  "https://*.doubleclick.net",
+  "https://*.googleadservices.com",
+  "https://*.adtrafficquality.google",
+  "https://fundingchoicesmessages.google.com",
+  "https://www.google.com",
+  "https://adservice.google.com",
+  "https://adservice.google.com.br",
+];
+const googleAdsMedia = [
+  ...googleAds,
+  "https://*.google.com",
+  "https://*.google.com.br",
+  "https://*.gstatic.com",
+];
+
+export function contentSecurityPolicy(isDev: boolean, ads = false): string {
+  const a = (list: string[]) => (ads ? list : []);
   const directives: Record<string, string[]> = {
     "default-src": ["'self'"],
     "script-src": [
       "'self'",
       "'unsafe-inline'",
       ...(isDev ? ["'unsafe-eval'"] : []),
+      ...a(googleAds),
     ],
     "style-src": ["'self'", "'unsafe-inline'"],
-    "img-src": ["'self'", "data:", "blob:", ...steamImages],
+    "img-src": [
+      "'self'",
+      "data:",
+      "blob:",
+      ...steamImages,
+      ...a(googleAdsMedia),
+    ],
     "font-src": ["'self'", "data:"],
-    "connect-src": ["'self'", ...(isDev ? ["ws:"] : [])],
-    "frame-src": ["'none'"],
+    "connect-src": ["'self'", ...(isDev ? ["ws:"] : []), ...a(googleAds)],
+    "frame-src": ads ? googleAdsMedia : ["'none'"],
     "frame-ancestors": ["'none'"],
     "object-src": ["'none'"],
     "base-uri": ["'self'"],
@@ -36,9 +64,12 @@ export function contentSecurityPolicy(isDev: boolean): string {
     .join("; ");
 }
 
-export function securityHeaders(isDev: boolean) {
+export function securityHeaders(isDev: boolean, ads = false) {
   return [
-    { key: "Content-Security-Policy", value: contentSecurityPolicy(isDev) },
+    {
+      key: "Content-Security-Policy",
+      value: contentSecurityPolicy(isDev, ads),
+    },
     {
       key: "Strict-Transport-Security",
       value: "max-age=63072000; includeSubDomains; preload",

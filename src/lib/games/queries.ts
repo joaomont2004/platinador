@@ -15,7 +15,9 @@ import { db } from "@/db";
 import {
   achievements,
   achievementTags,
+  communityGuides,
   games,
+  sources,
   items,
   steps,
   type AchievementTagValue,
@@ -39,7 +41,7 @@ export async function getGameWithAchievements(slug: string) {
   if (!game) return null;
   cacheTag(gameTag(game.appId));
 
-  const [list, roadmap, checklist] = await Promise.all([
+  const [list, roadmap, checklist, guides, sourceRows] = await Promise.all([
     db
       .select()
       .from(achievements)
@@ -57,6 +59,16 @@ export async function getGameWithAchievements(slug: string) {
       .from(items)
       .where(eq(items.appId, game.appId))
       .orderBy(asc(items.position), asc(items.id)),
+    db
+      .select()
+      .from(communityGuides)
+      .where(eq(communityGuides.appId, game.appId))
+      .orderBy(asc(communityGuides.rank)),
+    db
+      .select()
+      .from(sources)
+      .where(eq(sources.appId, game.appId))
+      .orderBy(asc(sources.id)),
   ]);
 
   const tagRows = list.length
@@ -82,6 +94,8 @@ export async function getGameWithAchievements(slug: string) {
     game,
     steps: roadmap,
     items: checklist,
+    communityGuides: guides,
+    sources: sourceRows,
     achievements: list.map((a) => ({ ...a, tags: tagsById.get(a.id) ?? [] })),
   };
 }

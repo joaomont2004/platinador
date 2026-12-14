@@ -3,6 +3,7 @@ import { and, eq, inArray, isNull, notInArray, sql } from "drizzle-orm";
 import { db } from "@/db";
 import { achievements, games } from "@/db/schema";
 import { steam } from "@/lib/steam";
+import { refreshCommunityGuides } from "./community";
 import { slugify } from "./slug";
 import { fetchGameSnapshot } from "./snapshot";
 
@@ -135,6 +136,10 @@ export async function syncPublishedGames() {
   for (const { appId } of rows) {
     try {
       results.push(await importGame(appId));
+      // Guias da comunidade: cache de 24 h (o cron é diário).
+      await refreshCommunityGuides(appId).catch((err: unknown) =>
+        console.warn(`[cron] guias da comunidade ${appId}`, err),
+      );
     } catch (err) {
       errors.push({
         appId,

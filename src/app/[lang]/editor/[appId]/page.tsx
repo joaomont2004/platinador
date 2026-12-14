@@ -11,7 +11,10 @@ import { requireRole } from "@/lib/auth/dal";
 import {
   deleteItem,
   importGameAction,
+  addSource,
+  deleteSource,
   importItems,
+  refreshGuidesAction,
   saveAchievements,
   saveSteps,
   saveSummary,
@@ -63,11 +66,12 @@ async function GameEditor({
   if (!Number.isInteger(appId) || appId <= 0) notFound();
   const data = await getEditorGame(appId);
   if (!data) notFound();
-  const { game, achievements, tagSet, steps, items, history } = data;
+  const { game, achievements, tagSet, steps, items, history, sources } = data;
   const msg = typeof sp.msg === "string" ? sp.msg : null;
   const checks = qualityChecks({
     ...game,
     steps: steps.length,
+    sources: sources.length,
     achievements: achievements.filter((a) => !a.removedAt),
   });
   const active = achievements.filter((a) => !a.removedAt);
@@ -372,6 +376,71 @@ async function GameEditor({
             className="border-input bg-muted/40 mt-2 w-full rounded-md border p-2 font-mono text-xs"
           />
         </details>
+      </section>
+
+      {/* Fontes */}
+      <section className="rounded-lg border p-4">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <h2 className="font-semibold">Fontes ({sources.length})</h2>
+          <form action={refreshGuidesAction}>
+            <input type="hidden" name="appId" value={appId} />
+            <Button type="submit" size="sm" variant="outline">
+              Atualizar guias da comunidade
+            </Button>
+          </form>
+        </div>
+        {sources.length > 0 && (
+          <ul className="mt-3 divide-y rounded-md border text-sm">
+            {sources.map((s) => (
+              <li key={s.id} className="flex items-center gap-2 p-2">
+                <span className="flex-1 truncate">
+                  [{s.kind}] {s.title ?? s.url} {s.license && `· ${s.license}`}
+                  {s.adapted && " · adaptado"}
+                </span>
+                <form action={deleteSource}>
+                  <input type="hidden" name="appId" value={appId} />
+                  <input type="hidden" name="sourceId" value={s.id} />
+                  <Button type="submit" size="xs" variant="ghost">
+                    Remover
+                  </Button>
+                </form>
+              </li>
+            ))}
+          </ul>
+        )}
+        <form
+          action={addSource}
+          className="mt-3 grid gap-2 text-sm md:grid-cols-3"
+        >
+          <input type="hidden" name="appId" value={appId} />
+          <select name="kind" defaultValue="wiki" className={input}>
+            <option value="wiki">Wiki</option>
+            <option value="steam_guide">Guia da Steam</option>
+            <option value="video">Vídeo</option>
+            <option value="other">Outro</option>
+          </select>
+          <input
+            name="url"
+            type="url"
+            required
+            placeholder="https://…"
+            className={`${input} md:col-span-2`}
+          />
+          <input name="title" placeholder="Título" className={input} />
+          <input name="author" placeholder="Autor(es)" className={input} />
+          <input
+            name="license"
+            placeholder="Licença (ex.: CC BY-SA 3.0)"
+            className={input}
+          />
+          <label className="flex items-center gap-2">
+            <input type="checkbox" name="adapted" className="size-4" /> Trechos
+            adaptados desta fonte
+          </label>
+          <Button type="submit" className="md:col-start-3">
+            Adicionar fonte
+          </Button>
+        </form>
       </section>
 
       {/* Histórico */}

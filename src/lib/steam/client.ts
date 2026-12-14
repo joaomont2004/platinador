@@ -323,6 +323,63 @@ export function createSteamClient(opts: SteamClientOptions) {
       }));
     },
 
+    /** Guias da comunidade mais bem votados (só metadados). */
+    async queryGuides(
+      appId: number,
+      count = 5,
+    ): Promise<
+      {
+        publishedFileId: string;
+        title: string;
+        creator: string | null;
+        score: number | null;
+        votes: number | null;
+      }[]
+    > {
+      const raw = await webApi("IPublishedFileService/QueryFiles/v1/", {
+        appid: appId,
+        filetype: 10, // k_PFI_MatchingFileType_AllGuides
+        query_type: 0, // RankedByVote
+        numperpage: count,
+        return_vote_data: 1,
+        return_metadata: 1,
+      });
+      const data = z
+        .object({
+          response: z.object({
+            publishedfiledetails: z
+              .array(
+                z.object({
+                  publishedfileid: z.string(),
+                  title: z.string().optional(),
+                  creator: z.string().optional(),
+                  vote_data: z
+                    .object({
+                      score: z.number().optional(),
+                      votes_up: z.number().optional(),
+                      votes_down: z.number().optional(),
+                    })
+                    .optional(),
+                }),
+              )
+              .optional(),
+          }),
+        })
+        .parse(raw);
+      return (data.response.publishedfiledetails ?? [])
+        .filter((f) => f.title)
+        .map((f) => ({
+          publishedFileId: f.publishedfileid,
+          title: f.title!,
+          creator: f.creator ?? null,
+          score: f.vote_data?.score ?? null,
+          votes:
+            f.vote_data?.votes_up !== undefined
+              ? f.vote_data.votes_up + (f.vote_data.votes_down ?? 0)
+              : null,
+        }));
+    },
+
     /** Busca na loja por nome (painel de editor). */
     async searchStore(
       term: string,

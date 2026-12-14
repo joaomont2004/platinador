@@ -8,6 +8,7 @@ const full = {
   summaryPt: "a",
   summaryEn: "b",
   steps: 2,
+  sources: 1,
   achievements: [{ tipPt: "x", tipEn: "y" }],
 };
 
@@ -22,6 +23,9 @@ describe("qualidade antes de publicar", () => {
     });
     expect(canPublish(checks)).toBe(false);
     expect(checks.find((c) => !c.ok)?.detail).toBe("faltam 1");
+  });
+  it("sem fontes bloqueia", () => {
+    expect(canPublish(qualityChecks({ ...full, sources: 0 }))).toBe(false);
   });
   it("resumo vazio bloqueia", () => {
     expect(canPublish(qualityChecks({ ...full, hours: null }))).toBe(false);

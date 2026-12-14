@@ -10,6 +10,7 @@ async function main() {
   const ids = process.argv.slice(2).map(Number).filter(Number.isInteger);
   if (!ids.length) throw new Error("informe ao menos um appId");
   const { importGame } = await import("../src/lib/games/import");
+  const { refreshCommunityGuides } = await import("../src/lib/games/community");
   for (const appId of ids) {
     const r = await importGame(appId);
     console.log(
@@ -17,6 +18,8 @@ async function main() {
         (r.added.length ? ` · novas: ${r.added.join(", ")}` : "") +
         (r.removed.length ? ` · removidas: ${r.removed.join(", ")}` : ""),
     );
+    const guides = await refreshCommunityGuides(appId).catch(() => 0);
+    console.log(`  guias da comunidade: ${guides}`);
   }
 }
 

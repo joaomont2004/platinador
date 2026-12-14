@@ -221,6 +221,10 @@ export const sources = pgTable(
     url: text("url").notNull(),
     title: text("title"),
     author: text("author"),
+    /** Ex.: "CC BY-SA 3.0". Wikis Fandom/wiki.gg costumam ser CC BY-SA. */
+    license: text("license"),
+    /** Trechos do guia foram adaptados desta fonte (exige mesma licença). */
+    adapted: boolean("adapted").notNull().default(false),
     ...timestamps,
   },
   (t) => [index("sources_app_idx").on(t.appId)],
@@ -352,4 +356,28 @@ export const editLog = pgTable(
       .defaultNow(),
   },
   (t) => [index("edit_log_app_idx").on(t.appId, t.createdAt)],
+);
+
+// ---------------------------------------------------------------------------
+// Fase 8: guias da comunidade (só metadados, nunca o conteúdo)
+
+export const communityGuides = pgTable(
+  "community_guides",
+  {
+    publishedFileId: text("published_file_id").primaryKey(),
+    appId: integer("app_id")
+      .notNull()
+      .references(() => games.appId, { onDelete: "cascade" }),
+    title: text("title").notNull(),
+    authorSteamId: text("author_steam_id"),
+    authorName: text("author_name"),
+    /** Nota da Steam (0–1) e total de votos. */
+    score: real("score"),
+    votes: integer("votes"),
+    rank: integer("rank").notNull().default(0),
+    fetchedAt: timestamp("fetched_at", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+  },
+  (t) => [index("community_guides_app_idx").on(t.appId, t.rank)],
 );

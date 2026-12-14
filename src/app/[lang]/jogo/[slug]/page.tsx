@@ -6,6 +6,7 @@ import { AchievementList } from "@/components/game/achievement-list";
 import { Checklist } from "@/components/game/checklist";
 import { GameSummary } from "@/components/game/game-summary";
 import { Roadmap } from "@/components/game/roadmap";
+import { CommunityGuides, SourcesFooter } from "@/components/game/sources";
 import { WithSidebarAd } from "@/components/layout/with-sidebar-ad";
 import { Markdown } from "@/components/markdown";
 import { appUrl } from "@/env";
@@ -83,7 +84,15 @@ export default async function GamePage({
   const { lang, slug } = await params;
   const data = await load(lang, slug);
   if (!data) notFound();
-  const { game, achievements, steps, items, lang: locale } = data;
+  const {
+    game,
+    achievements,
+    steps,
+    items,
+    communityGuides,
+    sources,
+    lang: locale,
+  } = data;
   const dict = getDictionary(locale);
   const name = gameName(game, locale);
   const base = appUrl();
@@ -216,6 +225,8 @@ export default async function GamePage({
           })}
         />
       </section>
+      <CommunityGuides guides={communityGuides} dict={dict} />
+      <SourcesFooter sources={sources} dict={dict} />
     </WithSidebarAd>
   );
 }

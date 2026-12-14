@@ -112,6 +112,20 @@ const pt = {
     viewProfile: "Ver meu perfil e biblioteca",
     publicHeading: (name: string) => `Perfil de ${name}`,
   },
+  sources: {
+    communityTitle: "Guias da comunidade",
+    communityNote:
+      "Guias escritos por jogadores na Steam, mais bem avaliados. Abrem no site da Steam.",
+    by: "por",
+    rating: (pct: number, votes: number) =>
+      `${pct}% positivos · ${votes} votos`,
+    title: "Fontes",
+    intro:
+      "Este guia foi escrito pela equipe do Platinador com base nas fontes abaixo.",
+    adapted: (license: string) =>
+      `Trechos adaptados desta fonte, disponíveis sob a licença ${license}. O conteúdo adaptado é compartilhado sob a mesma licença.`,
+    license: "Licença",
+  },
   list: {
     title: "Jogos",
     description:
@@ -242,6 +256,19 @@ const en: Dictionary = {
     deleteButton: "Delete my account",
     viewProfile: "See my profile and library",
     publicHeading: (name: string) => `${name}'s profile`,
+  },
+  sources: {
+    communityTitle: "Community guides",
+    communityNote:
+      "Top-rated guides written by players on Steam. They open on the Steam website.",
+    by: "by",
+    rating: (pct: number, votes: number) => `${pct}% positive · ${votes} votes`,
+    title: "Sources",
+    intro:
+      "This guide was written by the Platinador team based on the sources below.",
+    adapted: (license: string) =>
+      `Passages adapted from this source, available under ${license}. Adapted content is shared under the same license.`,
+    license: "License",
   },
   list: {
     title: "Games",

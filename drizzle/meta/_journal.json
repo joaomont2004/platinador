@@ -50,6 +50,13 @@
       "when": 1797262551127,
       "tag": "0006_large_leopardon",
       "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1797262816743,
+      "tag": "0007_slimy_microchip",
+      "breakpoints": true
     }
   ]
 }

@@ -12,9 +12,12 @@ import {
   editLog,
   games,
   items,
+  sources,
+  sourceKind,
   steps,
 } from "@/db/schema";
 import { requireRole } from "@/lib/auth/dal";
+import { refreshCommunityGuides } from "@/lib/games/community";
 import { importGame } from "@/lib/games/import";
 import { gameTag, PUBLISHED_TAG } from "@/lib/games/queries";
 import { parseItemsInput } from "./items-input";
@@ -251,10 +254,17 @@ export async function setStatus(form: FormData) {
         .where(eq(achievements.appId, appId)),
       db.select({ id: steps.id }).from(steps).where(eq(steps.appId, appId)),
     ]);
-    if (
-      !g ||
-      !canPublish(qualityChecks({ ...g, steps: st.length, achievements: ach }))
-    ) {
+    const src = await db
+      .select({ id: sources.id })
+      .from(sources)
+      .where(eq(sources.appId, appId));
+    const checks = qualityChecks({
+      ...g!,
+      steps: st.length,
+      sources: src.length,
+      achievements: ach,
+    });
+    if (!g || !canPublish(checks)) {
       redirect(gamePath(appId, "Checklist de qualidade incompleto"));
     }
   }
@@ -269,4 +279,68 @@ export async function setStatus(form: FormData) {
   await log(user.id, appId, "status", { status });
   refresh(appId);
   redirect(gamePath(appId, `Status: ${status}`));
+}
+
+const sourceSchema = z.object({
+  kind: z.enum(sourceKind.enumValues),
+  url: z
+    .string()
+    .trim()
+    .url()
+    .refine((u) => /^https?:\/\//.test(u), "só http(s)"),
+  title: z.string().trim().max(300).optional(),
+  author: z.string().trim().max(300).optional(),
+  license: z.string().trim().max(100).optional(),
+});
+
+export async function addSource(form: FormData) {
+  const user = await requireRole("editor");
+  const appId = appIdOf(form);
+  const parsed = sourceSchema.safeParse({
+    kind: form.get("kind"),
+    url: form.get("url"),
+    title: str(form, "title") ?? undefined,
+    author: str(form, "author") ?? undefined,
+    license: str(form, "license") ?? undefined,
+  });
+  if (!parsed.success)
+    redirect(gamePath(appId, "Fonte inválida (confira a URL)"));
+  await db.insert(sources).values({
+    appId,
+    ...parsed.data,
+    adapted: form.get("adapted") === "on",
+  });
+  await log(user.id, appId, "source-add", { url: parsed.data.url });
+  refresh(appId);
+  redirect(gamePath(appId, "Fonte adicionada"));
+}
+
+export async function deleteSource(form: FormData) {
+  const user = await requireRole("editor");
+  const appId = appIdOf(form);
+  const id = int(form, "sourceId", 1, 2 ** 31 - 1);
+  if (id) {
+    await db
+      .delete(sources)
+      .where(and(eq(sources.id, id), eq(sources.appId, appId)));
+    await log(user.id, appId, "source-delete", { id });
+    refresh(appId);
+  }
+  redirect(gamePath(appId, "Fonte removida"));
+}
+
+export async function refreshGuidesAction(form: FormData) {
+  const user = await requireRole("editor");
+  const appId = appIdOf(form);
+  let n = 0;
+  try {
+    n = await refreshCommunityGuides(appId);
+  } catch (err) {
+    redirect(
+      gamePath(appId, `Falha ao buscar guias: ${(err as Error).message}`),
+    );
+  }
+  await log(user.id, appId, "community-guides", { count: n });
+  refresh(appId);
+  redirect(gamePath(appId, `${n} guias da comunidade atualizados`));
 }

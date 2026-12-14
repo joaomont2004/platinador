@@ -6,6 +6,7 @@ export type QualityInput = {
   summaryPt: string | null;
   summaryEn: string | null;
   steps: number;
+  sources: number;
   achievements: { tipPt: string | null; tipEn: string | null }[];
 };
 
@@ -24,6 +25,7 @@ export function qualityChecks(g: QualityInput): QualityCheck[] {
       ok: !!g.summaryPt?.trim() && !!g.summaryEn?.trim(),
     },
     { label: "Roadmap com pelo menos 2 etapas", ok: g.steps >= 2 },
+    { label: "Seção de fontes preenchida", ok: g.sources >= 1 },
     {
       label: "Todas as conquistas explicadas em PT",
       ok: missingPt === 0,

@@ -223,3 +223,58 @@ export type Game = typeof games.$inferSelect;
 export type Achievement = typeof achievements.$inferSelect;
 export type Step = typeof steps.$inferSelect;
 export type AchievementTagValue = (typeof achievementTag.enumValues)[number];
+
+// ---------------------------------------------------------------------------
+// Fase 5: checklists e progresso do usuário
+
+/** Item marcável do checklist (coletável, chefe, etapa de uma conquista...). */
+export const items = pgTable(
+  "items",
+  {
+    id: serial("id").primaryKey(),
+    appId: integer("app_id")
+      .notNull()
+      .references(() => games.appId, { onDelete: "cascade" }),
+    /** Conquista à qual o item conta (barra de progresso por conquista). */
+    achievementId: integer("achievement_id").references(() => achievements.id, {
+      onDelete: "set null",
+    }),
+    namePt: text("name_pt").notNull(),
+    nameEn: text("name_en").notNull(),
+    locationPt: text("location_pt"),
+    locationEn: text("location_en"),
+    chapter: text("chapter"),
+    missable: boolean("missable").notNull().default(false),
+    position: integer("position").notNull().default(0),
+    ...timestamps,
+  },
+  (t) => [
+    index("items_app_idx").on(t.appId),
+    index("items_achievement_idx").on(t.achievementId),
+  ],
+);
+
+export const userItems = pgTable(
+  "user_items",
+  {
+    userId: uuid("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    itemId: integer("item_id")
+      .notNull()
+      .references(() => items.id, { onDelete: "cascade" }),
+    checkedAt: timestamp("checked_at", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+  },
+  (t) => [primaryKey({ columns: [t.userId, t.itemId] })],
+);
+
+/** Rate limit de janela fixa (reserva quando não há Redis). */
+export const rateLimits = pgTable("rate_limits", {
+  key: text("key").primaryKey(),
+  windowStart: timestamp("window_start", { withTimezone: true }).notNull(),
+  count: integer("count").notNull().default(0),
+});
+
+export type Item = typeof items.$inferSelect;

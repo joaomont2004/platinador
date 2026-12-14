@@ -39,7 +39,8 @@ export async function createSession(userId: string, userAgent: string | null) {
   );
 }
 
-async function currentSessionId(): Promise<string | null> {
+/** Hash da sessão atual (id no banco), ou null. */
+export async function currentSessionId(): Promise<string | null> {
   const raw = (await cookies()).get(SESSION_COOKIE)?.value;
   const token = verifySignedToken(raw, env().SESSION_SECRET);
   return token ? hashToken(token) : null;

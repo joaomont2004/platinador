@@ -62,6 +62,20 @@ const pt = {
       bugged: "Bugada",
     },
   },
+  checklist: {
+    title: "Checklist",
+    progress: "{done} de {total} itens",
+    hideChecked: "Esconder itens marcados",
+    missable: "Perdível",
+    guestNote:
+      "Seu progresso fica salvo só neste navegador. Entre com a Steam para guardar na sua conta.",
+    importOffer:
+      "Você marcou {n} item(ns) neste navegador antes de entrar. Importar para sua conta?",
+    importButton: "Importar",
+    dismiss: "Agora não",
+    error: "Não foi possível salvar. Tente de novo.",
+    general: "Gerais",
+  },
   list: {
     title: "Jogos",
     description:
@@ -142,6 +156,20 @@ const en: Dictionary = {
       dlc: "DLC",
       bugged: "Bugged",
     },
+  },
+  checklist: {
+    title: "Checklist",
+    progress: "{done} of {total} items",
+    hideChecked: "Hide checked items",
+    missable: "Missable",
+    guestNote:
+      "Your progress is saved only in this browser. Sign in with Steam to keep it in your account.",
+    importOffer:
+      "You checked {n} item(s) in this browser before signing in. Import them to your account?",
+    importButton: "Import",
+    dismiss: "Not now",
+    error: "Could not save. Please try again.",
+    general: "General",
   },
   list: {
     title: "Games",

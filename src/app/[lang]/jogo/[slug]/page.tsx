@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { AdSlot } from "@/components/ad-slot";
 import { AchievementList } from "@/components/game/achievement-list";
+import { Checklist } from "@/components/game/checklist";
 import { GameSummary } from "@/components/game/game-summary";
 import { Roadmap } from "@/components/game/roadmap";
 import { WithSidebarAd } from "@/components/layout/with-sidebar-ad";
@@ -81,7 +82,7 @@ export default async function GamePage({
   const { lang, slug } = await params;
   const data = await load(lang, slug);
   if (!data) notFound();
-  const { game, achievements, steps, lang: locale } = data;
+  const { game, achievements, steps, items, lang: locale } = data;
   const dict = getDictionary(locale);
   const name = gameName(game, locale);
   const base = appUrl();
@@ -148,6 +149,26 @@ export default async function GamePage({
         dict={dict}
       />
       <Roadmap steps={steps} lang={locale} dict={dict} />
+      {items.length > 0 && (
+        <Checklist
+          appId={game.appId}
+          labels={dict.checklist}
+          items={items.map((it) => {
+            const ach = achievements.find((a) => a.id === it.achievementId);
+            return {
+              id: it.id,
+              name: locale === "pt" ? it.namePt : it.nameEn,
+              location: locale === "pt" ? it.locationPt : it.locationEn,
+              missable: it.missable,
+              group: ach
+                ? locale === "pt"
+                  ? (ach.namePt ?? ach.nameEn)
+                  : ach.nameEn
+                : null,
+            };
+          })}
+        />
+      )}
       {/* Anúncio entre seções só no mobile (no desktop fica a lateral). */}
       <div className="mt-10 flex justify-center lg:hidden">
         <AdSlot

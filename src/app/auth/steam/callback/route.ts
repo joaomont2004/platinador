@@ -6,12 +6,18 @@ import { env } from "@/env";
 import { consumeNonce } from "@/lib/auth/nonce-store";
 import { createSession } from "@/lib/auth/session";
 import { OpenIdError, verifySteamCallback } from "@/lib/auth/steam-openid";
+import { clientIp } from "@/lib/security/client-ip";
+import { rateLimit } from "@/lib/security/rate-limit";
 import { getPlayerSummary } from "@/lib/steam/player-summaries";
 import { syncUserLibrary } from "@/lib/sync/library";
 
 export async function GET(request: NextRequest) {
   await connection();
   const appUrl = env().APP_URL;
+  // Cada callback faz 1 chamada à Steam (check_authentication): limita por IP.
+  if (!(await rateLimit(`login:${clientIp(request.headers)}`, 20, 600))) {
+    return NextResponse.redirect(new URL("/?erro=limite", appUrl), 303);
+  }
   let steamId: string;
   try {
     steamId = await verifySteamCallback(request.nextUrl.searchParams, {

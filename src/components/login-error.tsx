@@ -2,10 +2,11 @@
 
 import { useSearchParams } from "next/navigation";
 
-/** Aviso quando o callback da Steam é rejeitado (?erro=login). */
+/** Aviso quando o callback da Steam é rejeitado (?erro=login|limite). */
 export function LoginError({ message }: { message: string }) {
   const params = useSearchParams();
-  if (params.get("erro") !== "login") return null;
+  const erro = params.get("erro");
+  if (erro !== "login" && erro !== "limite") return null;
   return (
     <p
       role="alert"

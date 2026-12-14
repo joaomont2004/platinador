@@ -17,6 +17,7 @@ import {
   steps,
 } from "@/db/schema";
 import { requireRole } from "@/lib/auth/dal";
+import { rateLimit } from "@/lib/security/rate-limit";
 import { refreshCommunityGuides } from "@/lib/games/community";
 import { importGame } from "@/lib/games/import";
 import { gameTag, PUBLISHED_TAG } from "@/lib/games/queries";
@@ -26,6 +27,15 @@ import { canPublish, qualityChecks } from "./quality";
 const EDITOR = "/pt/editor";
 const gamePath = (appId: number, msg?: string) =>
   `${EDITOR}/${appId}${msg ? `?msg=${encodeURIComponent(msg)}` : ""}`;
+
+/** Exige papel de editor e limita a 60 ações/min por conta. */
+async function editor() {
+  const user = await requireRole("editor");
+  if (!(await rateLimit(`editor:${user.id}`, 60, 60))) {
+    throw new Error("Muitas ações seguidas. Espere um minuto.");
+  }
+  return user;
+}
 
 async function log(
   userId: string,
@@ -56,7 +66,7 @@ const appIdOf = (f: FormData) => {
 };
 
 export async function importGameAction(form: FormData) {
-  const user = await requireRole("editor");
+  const user = await editor();
   const appId = appIdOf(form);
   let msg: string;
   try {
@@ -77,7 +87,7 @@ export async function importGameAction(form: FormData) {
 }
 
 export async function saveSummary(form: FormData) {
-  const user = await requireRole("editor");
+  const user = await editor();
   const appId = appIdOf(form);
   const data = {
     difficulty: int(form, "difficulty", 1, 10),
@@ -106,7 +116,7 @@ const stepSchema = z.object({
 
 /** Salva o roadmap inteiro (lista ordenada vinda do formulário). */
 export async function saveSteps(form: FormData) {
-  const user = await requireRole("editor");
+  const user = await editor();
   const appId = appIdOf(form);
   const count = int(form, "count", 0, 200) ?? 0;
   const list: z.infer<typeof stepSchema>[] = [];
@@ -135,7 +145,7 @@ const TAGS = achievementTag.enumValues;
 
 /** Tags e explicações de todas as conquistas de uma vez. */
 export async function saveAchievements(form: FormData) {
-  const user = await requireRole("editor");
+  const user = await editor();
   const appId = appIdOf(form);
   const rows = await db
     .select({ id: achievements.id })
@@ -177,7 +187,7 @@ export async function saveAchievements(form: FormData) {
 }
 
 export async function importItems(form: FormData) {
-  const user = await requireRole("editor");
+  const user = await editor();
   const appId = appIdOf(form);
   const parsed = parseItemsInput(String(form.get("payload") ?? ""));
   if (!parsed.ok) {
@@ -223,7 +233,7 @@ export async function importItems(form: FormData) {
 }
 
 export async function deleteItem(form: FormData) {
-  const user = await requireRole("editor");
+  const user = await editor();
   const appId = appIdOf(form);
   const id = int(form, "itemId", 1, 2 ** 31 - 1);
   if (id) {
@@ -236,7 +246,7 @@ export async function deleteItem(form: FormData) {
 
 /** rascunho → revisão → publicado (publicar exige o checklist completo). */
 export async function setStatus(form: FormData) {
-  const user = await requireRole("editor");
+  const user = await editor();
   const appId = appIdOf(form);
   const status = z
     .enum(["draft", "review", "published"])
@@ -294,7 +304,7 @@ const sourceSchema = z.object({
 });
 
 export async function addSource(form: FormData) {
-  const user = await requireRole("editor");
+  const user = await editor();
   const appId = appIdOf(form);
   const parsed = sourceSchema.safeParse({
     kind: form.get("kind"),
@@ -316,7 +326,7 @@ export async function addSource(form: FormData) {
 }
 
 export async function deleteSource(form: FormData) {
-  const user = await requireRole("editor");
+  const user = await editor();
   const appId = appIdOf(form);
   const id = int(form, "sourceId", 1, 2 ** 31 - 1);
   if (id) {
@@ -330,7 +340,7 @@ export async function deleteSource(form: FormData) {
 }
 
 export async function refreshGuidesAction(form: FormData) {
-  const user = await requireRole("editor");
+  const user = await editor();
   const appId = appIdOf(form);
   let n = 0;
   try {

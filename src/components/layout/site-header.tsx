@@ -1,4 +1,6 @@
 import Link from "next/link";
+import { Suspense } from "react";
+import { UserNav } from "./user-nav";
 
 export function SiteHeader() {
   return (
@@ -8,7 +10,9 @@ export function SiteHeader() {
           Platinador
         </Link>
         <nav className="text-muted-foreground text-sm">
-          {/* Login Steam entra na Fase 1 */}
+          <Suspense fallback={<span className="inline-block h-6 w-28" />}>
+            <UserNav />
+          </Suspense>
         </nav>
       </div>
     </header>

@@ -42,3 +42,16 @@ export const sessions = pgTable(
   },
   (t) => [index("sessions_user_id_idx").on(t.userId)],
 );
+
+// Nonces do OpenID já usados (anti-replay). Linhas expiram em 10 min.
+// Fase 2 pode trocar por Redis; a interface fica em lib/auth/nonce-store.ts.
+export const openidNonces = pgTable(
+  "openid_nonces",
+  {
+    nonce: text("nonce").primaryKey(),
+    expiresAt: timestamp("expires_at", { withTimezone: true }).notNull(),
+  },
+  (t) => [index("openid_nonces_expires_at_idx").on(t.expiresAt)],
+);
+
+export type User = typeof users.$inferSelect;

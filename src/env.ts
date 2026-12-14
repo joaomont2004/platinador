@@ -27,7 +27,9 @@ export const serverEnvSchema = z.object({
   SESSION_SECRET: z
     .string()
     .min(32, "SESSION_SECRET precisa de 32+ caracteres"),
-  // Fase 2
+  // Fase 2: Vercel Cron manda "Authorization: Bearer <CRON_SECRET>"
+  CRON_SECRET: z.string().min(16).optional(),
+  // Fase 2: Upstash Redis (REST URL + token)
   REDIS_URL: z.url().optional(),
   REDIS_TOKEN: z.string().min(1).optional(),
   // Fase 9

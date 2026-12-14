@@ -1,3 +1,4 @@
+import { Markdown } from "@/components/markdown";
 import type { Game } from "@/db/schema";
 import type { Dictionary } from "@/i18n/dictionaries";
 
@@ -80,7 +81,9 @@ export function GameSummary({
           </ul>
         )}
         {summary && (
-          <p className="text-muted-foreground mt-3 max-w-prose">{summary}</p>
+          <Markdown className="text-muted-foreground mt-3 max-w-prose">
+            {summary}
+          </Markdown>
         )}
       </div>
     </section>

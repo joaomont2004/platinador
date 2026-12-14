@@ -7,6 +7,7 @@ import { Checklist } from "@/components/game/checklist";
 import { GameSummary } from "@/components/game/game-summary";
 import { Roadmap } from "@/components/game/roadmap";
 import { WithSidebarAd } from "@/components/layout/with-sidebar-ad";
+import { Markdown } from "@/components/markdown";
 import { appUrl } from "@/env";
 import { hasLocale, locales, ogLocale, type Locale } from "@/i18n/config";
 import { getDictionary } from "@/i18n/dictionaries";
@@ -195,19 +196,24 @@ export default async function GamePage({
             hidden: dict.game.hidden,
             tags: dict.game.tags,
           }}
-          items={achievements.map((a) => ({
-            id: a.id,
-            name: locale === "pt" ? (a.namePt ?? a.nameEn) : a.nameEn,
-            description:
-              locale === "pt"
-                ? (a.descriptionPt ?? a.descriptionEn)
-                : a.descriptionEn,
-            tip: locale === "pt" ? (a.tipPt ?? a.tipEn) : (a.tipEn ?? a.tipPt),
-            hidden: a.hidden,
-            iconUrl: a.iconUrl,
-            globalPercent: a.globalPercent,
-            tags: a.tags,
-          }))}
+          items={achievements.map((a) => {
+            const tipText =
+              locale === "pt" ? (a.tipPt ?? a.tipEn) : (a.tipEn ?? a.tipPt);
+            return {
+              id: a.id,
+              name: locale === "pt" ? (a.namePt ?? a.nameEn) : a.nameEn,
+              description:
+                locale === "pt"
+                  ? (a.descriptionPt ?? a.descriptionEn)
+                  : a.descriptionEn,
+              tipText,
+              tip: tipText ? <Markdown>{tipText}</Markdown> : null,
+              hidden: a.hidden,
+              iconUrl: a.iconUrl,
+              globalPercent: a.globalPercent,
+              tags: a.tags,
+            };
+          })}
         />
       </section>
     </WithSidebarAd>

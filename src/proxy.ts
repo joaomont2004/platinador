@@ -22,7 +22,7 @@ export function proxy(request: NextRequest) {
   }
 
   const cookie = request.cookies.get(SESSION_COOKIE)?.value;
-  if (!cookie && /^\/(pt|en)\/(conta|perfil)(\/|$)/.test(pathname)) {
+  if (!cookie && /^\/(pt|en)\/(conta|perfil|editor)(\/|$)/.test(pathname)) {
     return NextResponse.redirect(new URL("/auth/steam", request.url));
   }
 

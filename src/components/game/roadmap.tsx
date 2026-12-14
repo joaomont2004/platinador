@@ -1,3 +1,4 @@
+import { Markdown } from "@/components/markdown";
 import type { Step } from "@/db/schema";
 import type { Locale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/dictionaries";
@@ -28,14 +29,11 @@ export function Roadmap({
                 {dict.game.step(i + 1)}
               </p>
               <h3 className="mt-1 font-semibold">{title}</h3>
-              {body
-                .split(/\n{2,}/)
-                .filter(Boolean)
-                .map((p, j) => (
-                  <p key={j} className="text-muted-foreground mt-2 text-sm">
-                    {p}
-                  </p>
-                ))}
+              {body && (
+                <Markdown className="text-muted-foreground mt-2 text-sm">
+                  {body}
+                </Markdown>
+              )}
             </li>
           );
         })}

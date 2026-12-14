@@ -323,6 +323,38 @@ export function createSteamClient(opts: SteamClientOptions) {
       }));
     },
 
+    /** Busca na loja por nome (painel de editor). */
+    async searchStore(
+      term: string,
+    ): Promise<{ appId: number; name: string; image: string | null }[]> {
+      const url = new URL(`${STORE_API}/storesearch/`);
+      url.searchParams.set("term", term);
+      url.searchParams.set("l", "english");
+      url.searchParams.set("cc", "US");
+      const res = await request(url, "store/search", false);
+      const data = z
+        .object({
+          items: z
+            .array(
+              z.object({
+                id: z.number(),
+                name: z.string(),
+                tiny_image: z.string().optional(),
+                type: z.string().optional(),
+              }),
+            )
+            .optional(),
+        })
+        .parse(await res.json());
+      return (data.items ?? [])
+        .filter((i) => !i.type || i.type === "app")
+        .map((i) => ({
+          appId: i.id,
+          name: i.name,
+          image: i.tiny_image ?? null,
+        }));
+    },
+
     async getPlayerSummaries(steamIds: string[]) {
       const raw = await webApi("ISteamUser/GetPlayerSummaries/v2/", {
         steamids: steamIds.join(","),

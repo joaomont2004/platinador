@@ -20,6 +20,8 @@ export default function robots(): MetadataRoute.Robots {
             "/pt/perfil",
             "/en/perfil",
             "/pt/u/",
+            "/pt/editor",
+            "/en/editor",
             "/en/u/",
           ],
         },

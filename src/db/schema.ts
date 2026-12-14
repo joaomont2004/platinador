@@ -1,6 +1,7 @@
 import { sql } from "drizzle-orm";
 import {
   bigint,
+  jsonb,
   boolean,
   check,
   date,
@@ -85,7 +86,11 @@ const timestamps = {
 };
 
 /** Rascunho não aparece no site nem no sitemap; publicado entra no cron. */
-export const gameStatus = pgEnum("game_status", ["draft", "published"]);
+export const gameStatus = pgEnum("game_status", [
+  "draft",
+  "review",
+  "published",
+]);
 
 /** Situação do jogo do lado da Steam, detectada a cada importação. */
 export const steamStatus = pgEnum("steam_status", [
@@ -324,4 +329,27 @@ export const userGames = pgTable(
       .defaultNow(),
   },
   (t) => [primaryKey({ columns: [t.userId, t.appId] })],
+);
+
+// ---------------------------------------------------------------------------
+// Fase 7: histórico do painel de editor
+
+export const editLog = pgTable(
+  "edit_log",
+  {
+    id: serial("id").primaryKey(),
+    userId: uuid("user_id").references(() => users.id, {
+      onDelete: "set null",
+    }),
+    appId: integer("app_id").references(() => games.appId, {
+      onDelete: "cascade",
+    }),
+    /** Ex.: import, summary, tags, items, steps, tips, status. */
+    action: text("action").notNull(),
+    details: jsonb("details"),
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+  },
+  (t) => [index("edit_log_app_idx").on(t.appId, t.createdAt)],
 );

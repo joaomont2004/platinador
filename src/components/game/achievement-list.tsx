@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { cn } from "@/lib/utils";
 import { loadProgress } from "./progress-store";
 
@@ -8,7 +8,9 @@ export type AchievementItem = {
   id: number;
   name: string;
   description: string | null;
-  tip: string | null;
+  /** Texto puro (busca) e versão renderizada em Markdown no servidor. */
+  tipText: string | null;
+  tip: ReactNode;
   hidden: boolean;
   iconUrl: string | null;
   globalPercent: number | null;
@@ -75,7 +77,7 @@ export function AchievementList({
       const text =
         i.hidden && !revealed.has(i.id)
           ? i.name
-          : `${i.name} ${i.description ?? ""} ${i.tip ?? ""}`;
+          : `${i.name} ${i.description ?? ""} ${i.tipText ?? ""}`;
       return normalize(text).includes(q);
     });
   }, [items, query, tag, revealed, hideUnlocked, unlocked]);
@@ -179,7 +181,7 @@ export function AchievementList({
                       <p className="text-muted-foreground text-sm">
                         {a.description ?? labels.hidden}
                       </p>
-                      {a.tip && <p className="mt-2 text-sm">{a.tip}</p>}
+                      {a.tip && <div className="mt-2 text-sm">{a.tip}</div>}
                       {a.tags.length > 0 && (
                         <ul className="mt-2 flex flex-wrap gap-1.5">
                           {a.tags.map((t) => (

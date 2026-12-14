@@ -43,6 +43,13 @@
       "when": 1797262265234,
       "tag": "0005_shocking_molten_man",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1797262551127,
+      "tag": "0006_large_leopardon",
+      "breakpoints": true
     }
   ]
 }

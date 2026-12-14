@@ -1,0 +1,24 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "platinador",
+  "main": "cloudflare/worker.ts",
+  "compatibility_date": "2026-12-01",
+  "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
+  "assets": {
+    "directory": ".open-next/assets",
+    "binding": "ASSETS",
+  },
+  "services": [{ "binding": "WORKER_SELF_REFERENCE", "service": "platinador" }],
+  // Cache do Next ("use cache", páginas). Sem "id": o wrangler cria no deploy.
+  "kv_namespaces": [{ "binding": "NEXT_INC_CACHE_KV" }],
+  // Tags do revalidateTag. Sem "database_id": o wrangler cria no deploy.
+  "d1_databases": [
+    { "binding": "NEXT_TAG_CACHE_D1", "database_name": "platinador-tag-cache" },
+  ],
+  // Cron diário: 07:00 UTC = 04:00 em Brasília (igual ao vercel.json).
+  "triggers": { "crons": ["0 7 * * *"] },
+  "observability": { "enabled": true },
+  // Variáveis públicas. Segredos (STEAM_API_KEY, DATABASE_URL,
+  // SESSION_SECRET, CRON_SECRET, SENTRY_DSN) vão com `wrangler secret put`.
+  "vars": { "APP_URL": "https://platinador.com" },
+}

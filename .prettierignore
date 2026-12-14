@@ -2,3 +2,5 @@ node_modules
 .next
 drizzle/meta
 package-lock.json
+.open-next
+.wrangler

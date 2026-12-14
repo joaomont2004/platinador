@@ -6,7 +6,7 @@ updates:
       interval: weekly
     open-pull-requests-limit: 5
     ignore:
-      # Node 22 no CI/Vercel; TypeScript 7 ainda não é suportado pelo Next
+      # Node 22 no CI/Vercel; TypeScript 7 quebrou o build (PR #4). Atualizar à mão.
       - dependency-name: "@types/node"
         update-types: ["version-update:semver-major"]
       - dependency-name: "typescript"

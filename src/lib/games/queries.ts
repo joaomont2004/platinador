@@ -1,14 +1,31 @@
 import "server-only";
-import { and, asc, eq, isNull } from "drizzle-orm";
+import {
+  and,
+  asc,
+  desc,
+  eq,
+  ilike,
+  inArray,
+  isNull,
+  lte,
+  or,
+} from "drizzle-orm";
 import { cacheLife, cacheTag } from "next/cache";
 import { db } from "@/db";
-import { achievements, games } from "@/db/schema";
+import {
+  achievements,
+  achievementTags,
+  games,
+  steps,
+  type AchievementTagValue,
+} from "@/db/schema";
 
 export const gameTag = (appId: number) => `game-${appId}`;
+export const PUBLISHED_TAG = "games-published";
 
 /**
- * Jogo + conquistas para as páginas públicas. Cache de 24 h (perfil
- * "days"), invalidado pelo cron/importação via revalidateTag(gameTag).
+ * Jogo completo para a página pública: resumo, roadmap e conquistas com
+ * tags. Cache de 24 h (perfil "days"), invalidado por revalidateTag(gameTag).
  */
 export async function getGameWithAchievements(slug: string) {
   "use cache";
@@ -20,23 +37,101 @@ export async function getGameWithAchievements(slug: string) {
     .limit(1);
   if (!game) return null;
   cacheTag(gameTag(game.appId));
-  const list = await db
-    .select()
-    .from(achievements)
-    .where(
-      and(eq(achievements.appId, game.appId), isNull(achievements.removedAt)),
-    )
-    .orderBy(asc(achievements.id));
-  return { game, achievements: list };
+
+  const [list, roadmap] = await Promise.all([
+    db
+      .select()
+      .from(achievements)
+      .where(
+        and(eq(achievements.appId, game.appId), isNull(achievements.removedAt)),
+      )
+      .orderBy(asc(achievements.id)),
+    db
+      .select()
+      .from(steps)
+      .where(eq(steps.appId, game.appId))
+      .orderBy(asc(steps.position)),
+  ]);
+
+  const tagRows = list.length
+    ? await db
+        .select()
+        .from(achievementTags)
+        .where(
+          inArray(
+            achievementTags.achievementId,
+            list.map((a) => a.id),
+          ),
+        )
+    : [];
+  const tagsById = new Map<number, AchievementTagValue[]>();
+  for (const r of tagRows) {
+    tagsById.set(r.achievementId, [
+      ...(tagsById.get(r.achievementId) ?? []),
+      r.tag,
+    ]);
+  }
+
+  return {
+    game,
+    steps: roadmap,
+    achievements: list.map((a) => ({ ...a, tags: tagsById.get(a.id) ?? [] })),
+  };
 }
 
-/** Slugs dos jogos publicados (sitemap e generateStaticParams). */
+export type GameListFilters = {
+  q?: string;
+  maxDifficulty?: number;
+  maxHours?: number;
+};
+
+const listColumns = {
+  appId: games.appId,
+  slug: games.slug,
+  nameEn: games.nameEn,
+  namePt: games.namePt,
+  headerImageUrl: games.headerImageUrl,
+  difficulty: games.difficulty,
+  hours: games.hours,
+  achievementCount: games.achievementCount,
+  updatedAt: games.updatedAt,
+};
+
+/** Jogos publicados (sitemap, generateStaticParams, destaques). */
 export async function getPublishedGames() {
   "use cache";
   cacheLife("hours");
-  cacheTag("games-published");
+  cacheTag(PUBLISHED_TAG);
   return db
-    .select({ slug: games.slug, updatedAt: games.updatedAt })
+    .select(listColumns)
     .from(games)
-    .where(eq(games.status, "published"));
+    .where(eq(games.status, "published"))
+    .orderBy(desc(games.updatedAt));
+}
+
+export type GameListItem = Awaited<
+  ReturnType<typeof getPublishedGames>
+>[number];
+
+/** Busca/listagem com filtros (só publicados). */
+export async function searchGames(filters: GameListFilters) {
+  "use cache";
+  cacheLife("hours");
+  cacheTag(PUBLISHED_TAG);
+  const conds = [eq(games.status, "published")];
+  const q = filters.q?.trim();
+  if (q) {
+    const like = `%${q.replace(/[\\%_]/g, (c) => `\\${c}`)}%`;
+    conds.push(or(ilike(games.nameEn, like), ilike(games.namePt, like))!);
+  }
+  if (filters.maxDifficulty) {
+    conds.push(lte(games.difficulty, filters.maxDifficulty));
+  }
+  if (filters.maxHours) conds.push(lte(games.hours, filters.maxHours));
+  return db
+    .select(listColumns)
+    .from(games)
+    .where(and(...conds))
+    .orderBy(asc(games.nameEn))
+    .limit(60);
 }

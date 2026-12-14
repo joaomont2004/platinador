@@ -1,11 +1,15 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
+import { GameCard } from "@/components/game/game-card";
 import { WithSidebarAd } from "@/components/layout/with-sidebar-ad";
 import { LoginError } from "@/components/login-error";
-import { hasLocale } from "@/i18n/config";
-import { getDictionary } from "@/i18n/dictionaries";
-import { alternates } from "@/i18n/urls";
+import { Button } from "@/components/ui/button";
+import { hasLocale, type Locale } from "@/i18n/config";
+import { getDictionary, type Dictionary } from "@/i18n/dictionaries";
+import { alternates, localePath } from "@/i18n/urls";
+import { getPublishedGames } from "@/lib/games/queries";
 
 export async function generateMetadata({
   params,
@@ -28,6 +32,51 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
       <p className="text-muted-foreground mt-3 max-w-prose">
         {dict.home.intro}
       </p>
+      <form
+        action={localePath(lang, "/jogos")}
+        role="search"
+        className="mt-6 flex max-w-md gap-2"
+      >
+        <label htmlFor="home-search" className="sr-only">
+          {dict.list.search}
+        </label>
+        <input
+          id="home-search"
+          type="search"
+          name="q"
+          placeholder={dict.list.search}
+          className="border-input bg-background focus-visible:ring-ring/50 h-9 flex-1 rounded-lg border px-3 text-sm outline-none focus-visible:ring-3"
+        />
+        <Button type="submit">{dict.list.searchButton}</Button>
+      </form>
+      <Suspense>
+        <Featured lang={lang} dict={dict} />
+      </Suspense>
     </WithSidebarAd>
+  );
+}
+
+async function Featured({ lang, dict }: { lang: Locale; dict: Dictionary }) {
+  const games = (await getPublishedGames().catch(() => [])).slice(0, 6);
+  if (games.length === 0) return null;
+  return (
+    <section aria-labelledby="destaques" className="mt-10">
+      <div className="flex items-baseline justify-between">
+        <h2 id="destaques" className="text-xl font-semibold">
+          {dict.list.featured}
+        </h2>
+        <Link
+          href={localePath(lang, "/jogos")}
+          className="text-sm hover:underline"
+        >
+          {dict.list.seeAll}
+        </Link>
+      </div>
+      <div className="mt-4 grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+        {games.map((g) => (
+          <GameCard key={g.appId} game={g} lang={lang} dict={dict} />
+        ))}
+      </div>
+    </section>
   );
 }

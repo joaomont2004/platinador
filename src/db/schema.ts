@@ -1,6 +1,8 @@
+import { sql } from "drizzle-orm";
 import {
   bigint,
   boolean,
+  check,
   date,
   index,
   integer,
@@ -96,6 +98,14 @@ export const games = pgTable(
     status: gameStatus("status").notNull().default("draft"),
     steamStatus: steamStatus("steam_status").notNull().default("ok"),
     achievementCount: integer("achievement_count").notNull().default(0),
+    // Resumo editorial (Fase 4); null = ainda não avaliado.
+    difficulty: integer("difficulty"), // 1–10
+    hours: integer("hours"), // horas estimadas para a platina
+    playthroughs: integer("playthroughs"), // zeradas necessárias
+    hasOnline: boolean("has_online").notNull().default(false),
+    hasMissable: boolean("has_missable").notNull().default(false),
+    summaryPt: text("summary_pt"),
+    summaryEn: text("summary_en"),
     /** Conquistas novas (DLC/update) apareceram desde a última revisão. */
     needsReview: boolean("needs_review").notNull().default(false),
     lastSyncedAt: timestamp("last_synced_at", { withTimezone: true }),
@@ -104,6 +114,10 @@ export const games = pgTable(
   (t) => [
     uniqueIndex("games_slug_idx").on(t.slug),
     index("games_status_idx").on(t.status),
+    check(
+      "games_difficulty_range",
+      sql`${t.difficulty} is null or ${t.difficulty} between 1 and 10`,
+    ),
   ],
 );
 
@@ -125,11 +139,32 @@ export const achievements = pgTable(
     iconUrl: text("icon_url"),
     iconGrayUrl: text("icon_gray_url"),
     globalPercent: real("global_percent"),
+    /** Explicação própria (texto do guia), por idioma. */
+    tipPt: text("tip_pt"),
+    tipEn: text("tip_en"),
     /** Saiu do schema da Steam; mantemos a linha para não quebrar progresso. */
     removedAt: timestamp("removed_at", { withTimezone: true }),
     ...timestamps,
   },
   (t) => [uniqueIndex("achievements_app_api_idx").on(t.appId, t.apiName)],
+);
+
+/** Etapas do roadmap de platina de um jogo. */
+export const steps = pgTable(
+  "steps",
+  {
+    id: serial("id").primaryKey(),
+    appId: integer("app_id")
+      .notNull()
+      .references(() => games.appId, { onDelete: "cascade" }),
+    position: integer("position").notNull(),
+    titlePt: text("title_pt").notNull(),
+    titleEn: text("title_en").notNull(),
+    bodyPt: text("body_pt").notNull().default(""),
+    bodyEn: text("body_en").notNull().default(""),
+    ...timestamps,
+  },
+  (t) => [uniqueIndex("steps_app_position_idx").on(t.appId, t.position)],
 );
 
 export const achievementTag = pgEnum("achievement_tag", [
@@ -186,3 +221,5 @@ export const steamApiUsage = pgTable("steam_api_usage", {
 
 export type Game = typeof games.$inferSelect;
 export type Achievement = typeof achievements.$inferSelect;
+export type Step = typeof steps.$inferSelect;
+export type AchievementTagValue = (typeof achievementTag.enumValues)[number];

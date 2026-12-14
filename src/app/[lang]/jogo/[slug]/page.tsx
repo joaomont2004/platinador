@@ -1,8 +1,12 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { AdSlot } from "@/components/ad-slot";
+import { AchievementList } from "@/components/game/achievement-list";
+import { GameSummary } from "@/components/game/game-summary";
+import { Roadmap } from "@/components/game/roadmap";
 import { WithSidebarAd } from "@/components/layout/with-sidebar-ad";
-import { env } from "@/env";
+import { appUrl } from "@/env";
 import { hasLocale, locales, ogLocale, type Locale } from "@/i18n/config";
 import { getDictionary } from "@/i18n/dictionaries";
 import { alternates, localePath } from "@/i18n/urls";
@@ -77,10 +81,10 @@ export default async function GamePage({
   const { lang, slug } = await params;
   const data = await load(lang, slug);
   if (!data) notFound();
-  const { game, achievements, lang: locale } = data;
+  const { game, achievements, steps, lang: locale } = data;
   const dict = getDictionary(locale);
   const name = gameName(game, locale);
-  const base = env().APP_URL;
+  const base = appUrl();
   const url = `${base}${localePath(locale, `/jogo/${game.slug}`)}`;
 
   return (
@@ -112,7 +116,13 @@ export default async function GamePage({
                   name: dict.game.home,
                   item: `${base}${localePath(locale)}`,
                 },
-                { "@type": "ListItem", position: 2, name, item: url },
+                {
+                  "@type": "ListItem",
+                  position: 2,
+                  name: dict.game.games,
+                  item: `${base}${localePath(locale, "/jogos")}`,
+                },
+                { "@type": "ListItem", position: 3, name, item: url },
               ],
             },
           ],
@@ -122,59 +132,60 @@ export default async function GamePage({
         <Link href={localePath(locale)} className="hover:underline">
           {dict.game.home}
         </Link>{" "}
-        / <span>{name}</span>
+        /{" "}
+        <Link href={localePath(locale, "/jogos")} className="hover:underline">
+          {dict.game.games}
+        </Link>{" "}
+        / <span aria-current="page">{name}</span>
       </nav>
-      {game.headerImageUrl && (
-        // eslint-disable-next-line @next/next/no-img-element -- capa da CDN da Steam
-        <img
-          src={game.headerImageUrl}
-          alt={name}
-          width={460}
-          height={215}
-          className="mt-4 rounded-lg"
+      <GameSummary
+        game={game}
+        name={name}
+        summary={locale === "pt" ? game.summaryPt : game.summaryEn}
+        buggedCount={
+          achievements.filter((a) => a.tags.includes("bugged")).length
+        }
+        dict={dict}
+      />
+      <Roadmap steps={steps} lang={locale} dict={dict} />
+      {/* Anúncio entre seções só no mobile (no desktop fica a lateral). */}
+      <div className="mt-10 flex justify-center lg:hidden">
+        <AdSlot
+          slot="in-content"
+          width={300}
+          height={250}
+          label={dict.site.ad}
         />
-      )}
-      <h1 className="mt-4 text-3xl font-bold tracking-tight">
-        {dict.game.guideTitle(name)}
-      </h1>
-      <h2 className="mt-8 text-xl font-semibold">
-        {dict.game.achievements} ({achievements.length})
-      </h2>
-      <ul className="mt-4 divide-y rounded-lg border">
-        {achievements.map((a) => {
-          const title = locale === "pt" ? (a.namePt ?? a.nameEn) : a.nameEn;
-          const desc =
-            locale === "pt"
-              ? (a.descriptionPt ?? a.descriptionEn)
-              : a.descriptionEn;
-          return (
-            <li key={a.id} className="flex items-center gap-3 p-3">
-              {a.iconUrl && (
-                // eslint-disable-next-line @next/next/no-img-element -- ícone da CDN da Steam
-                <img
-                  src={a.iconUrl}
-                  alt=""
-                  width={48}
-                  height={48}
-                  loading="lazy"
-                  className="rounded"
-                />
-              )}
-              <div className="min-w-0 flex-1">
-                <p className="font-medium">{title}</p>
-                <p className="text-muted-foreground text-sm">
-                  {desc ?? dict.game.hidden}
-                </p>
-              </div>
-              {a.globalPercent !== null && (
-                <span className="text-muted-foreground shrink-0 text-sm tabular-nums">
-                  {a.globalPercent.toFixed(1)}% {dict.game.globalPercent}
-                </span>
-              )}
-            </li>
-          );
-        })}
-      </ul>
+      </div>
+      <section aria-labelledby="conquistas" className="mt-10">
+        <h2 id="conquistas" className="mb-4 text-xl font-semibold">
+          {dict.game.achievements} ({achievements.length})
+        </h2>
+        <AchievementList
+          labels={{
+            search: dict.game.search,
+            allTags: dict.game.allTags,
+            noResults: dict.game.noResults,
+            spoiler: dict.game.spoiler,
+            globalPercent: dict.game.globalPercent,
+            hidden: dict.game.hidden,
+            tags: dict.game.tags,
+          }}
+          items={achievements.map((a) => ({
+            id: a.id,
+            name: locale === "pt" ? (a.namePt ?? a.nameEn) : a.nameEn,
+            description:
+              locale === "pt"
+                ? (a.descriptionPt ?? a.descriptionEn)
+                : a.descriptionEn,
+            tip: locale === "pt" ? (a.tipPt ?? a.tipEn) : (a.tipEn ?? a.tipPt),
+            hidden: a.hidden,
+            iconUrl: a.iconUrl,
+            globalPercent: a.globalPercent,
+            tags: a.tags,
+          }))}
+        />
+      </section>
     </WithSidebarAd>
   );
 }

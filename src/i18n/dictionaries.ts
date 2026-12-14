@@ -33,6 +33,48 @@ const pt = {
       `Todas as ${n} conquistas de ${name} com roadmap, dicas e checklist do seu progresso na Steam.`,
     home: "Início",
     games: "Jogos",
+    difficulty: "Dificuldade",
+    hours: (h: number) => `~${h} h`,
+    hoursLabel: "Tempo",
+    playthroughs: (n: number) => (n === 1 ? "1 zerada" : `${n} zeradas`),
+    online: "Tem conquistas online",
+    missable: "Tem conquistas perdíveis",
+    bugged: (n: number) =>
+      n === 1
+        ? "1 conquista com bug conhecido"
+        : `${n} conquistas com bug conhecido`,
+    roadmap: "Roadmap",
+    step: (n: number) => `Etapa ${n}`,
+    search: "Buscar conquista",
+    allTags: "Todas",
+    noResults: "Nenhuma conquista encontrada.",
+    showSpoiler: "Mostrar spoiler",
+    spoiler: "Conquista secreta: clique para revelar",
+    notRated: "não avaliado",
+    tags: {
+      missable: "Perdível",
+      online: "Online",
+      grind: "Grind",
+      story: "História",
+      collectible: "Coletável",
+      difficulty: "Difícil",
+      dlc: "DLC",
+      bugged: "Bugada",
+    },
+  },
+  list: {
+    title: "Jogos",
+    description:
+      "Guias de platina publicados, com filtros por dificuldade e tempo.",
+    search: "Buscar jogo",
+    searchButton: "Buscar",
+    maxDifficulty: "Dificuldade máx.",
+    maxHours: "Horas máx.",
+    any: "Qualquer",
+    empty: "Nenhum jogo encontrado.",
+    featured: "Guias em destaque",
+    seeAll: "Ver todos os jogos",
+    achievements: (n: number) => `${n} conquistas`,
   },
 };
 
@@ -71,6 +113,49 @@ const en: Dictionary = {
       `All ${n} ${name} achievements with a roadmap, tips and a checklist of your Steam progress.`,
     home: "Home",
     games: "Games",
+    difficulty: "Difficulty",
+    hours: (h: number) => `~${h} h`,
+    hoursLabel: "Time",
+    playthroughs: (n: number) =>
+      n === 1 ? "1 playthrough" : `${n} playthroughs`,
+    online: "Has online achievements",
+    missable: "Has missable achievements",
+    bugged: (n: number) =>
+      n === 1
+        ? "1 achievement with a known bug"
+        : `${n} achievements with known bugs`,
+    roadmap: "Roadmap",
+    step: (n: number) => `Step ${n}`,
+    search: "Search achievements",
+    allTags: "All",
+    noResults: "No achievements found.",
+    showSpoiler: "Show spoiler",
+    spoiler: "Hidden achievement: click to reveal",
+    notRated: "not rated",
+    tags: {
+      missable: "Missable",
+      online: "Online",
+      grind: "Grind",
+      story: "Story",
+      collectible: "Collectible",
+      difficulty: "Hard",
+      dlc: "DLC",
+      bugged: "Bugged",
+    },
+  },
+  list: {
+    title: "Games",
+    description:
+      "Published achievement guides, filterable by difficulty and time.",
+    search: "Search games",
+    searchButton: "Search",
+    maxDifficulty: "Max difficulty",
+    maxHours: "Max hours",
+    any: "Any",
+    empty: "No games found.",
+    featured: "Featured guides",
+    seeAll: "See all games",
+    achievements: (n: number) => `${n} achievements`,
   },
 };
 

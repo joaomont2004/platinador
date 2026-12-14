@@ -3,7 +3,7 @@ import { Geist, Geist_Mono } from "next/font/google";
 import { notFound } from "next/navigation";
 import { SiteFooter } from "@/components/layout/site-footer";
 import { SiteHeader } from "@/components/layout/site-header";
-import { env } from "@/env";
+import { appUrl } from "@/env";
 import { hasLocale, htmlLang, locales, ogLocale } from "@/i18n/config";
 import { getDictionary } from "@/i18n/dictionaries";
 import "../globals.css";
@@ -29,7 +29,7 @@ export async function generateMetadata({
   if (!hasLocale(lang)) return {};
   const dict = getDictionary(lang);
   return {
-    metadataBase: new URL(env().APP_URL),
+    metadataBase: new URL(appUrl()),
     title: { default: dict.site.title, template: `%s · ${dict.site.name}` },
     description: dict.site.description,
     openGraph: {

@@ -66,3 +66,16 @@ export function env(): ServerEnv {
   cached ??= parseServerEnv(process.env);
   return cached;
 }
+
+/**
+ * Só a URL pública, sem exigir as demais variáveis (usada em metadata,
+ * que também roda no build do CI sem segredos). Mesma regra do APP_URL acima.
+ */
+export function appUrl(): string {
+  const raw =
+    process.env.APP_URL ||
+    (process.env.VERCEL_BRANCH_URL
+      ? `https://${process.env.VERCEL_BRANCH_URL}`
+      : "http://localhost:3000");
+  return raw.replace(/\/+$/, "");
+}

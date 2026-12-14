@@ -1,8 +1,8 @@
 import type { MetadataRoute } from "next";
-import { env } from "@/env";
+import { appUrl } from "@/env";
 
 export default function robots(): MetadataRoute.Robots {
-  const base = env().APP_URL;
+  const base = appUrl();
   // Previews da Vercel nunca devem ser indexados.
   const isPreview =
     process.env.VERCEL_ENV && process.env.VERCEL_ENV !== "production";

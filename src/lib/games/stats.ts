@@ -22,3 +22,16 @@ export function formatPercent(value: number, locale: "pt" | "en"): string {
   if (value > 0 && value < 0.1) return `<${fmt.format(0.1)}%`;
   return `${fmt.format(value)}%`;
 }
+
+/**
+ * Conquistas que faltam, das mais comuns para as mais raras: as "próximas
+ * mais fáceis". Sem % da Steam vão para o fim.
+ */
+export function easiestLocked<
+  T extends { id: number; globalPercent: number | null },
+>(list: readonly T[], unlocked: ReadonlySet<number>, n: number): T[] {
+  return list
+    .filter((a) => !unlocked.has(a.id))
+    .sort((a, b) => (b.globalPercent ?? -1) - (a.globalPercent ?? -1))
+    .slice(0, n);
+}

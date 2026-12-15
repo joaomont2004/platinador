@@ -14,6 +14,7 @@ import {
   getPlatinums,
   getProfileState,
 } from "@/lib/profile/queries";
+import { NextUp } from "@/components/profile/next-up";
 import { PlatinumShelf } from "@/components/profile/platinum-shelf";
 import { ProfileStats } from "@/components/profile/profile-stats";
 import { ShareButtons } from "@/components/share-buttons";
@@ -114,6 +115,7 @@ async function Profile({
           labels={dict.plat.share}
         />
       )}
+      <NextUp library={library} lang={lang} dict={dict} />
       <PlatinumShelf platinums={platinums} lang={lang} dict={dict} />
       <h2 className="mt-8 text-xl font-semibold">
         {P.library} ({library.length})

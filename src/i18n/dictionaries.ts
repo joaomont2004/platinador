@@ -72,6 +72,9 @@ const pt = {
     notRated: "não avaliado",
     unlocked: "Desbloqueada",
     hideUnlocked: "Esconder já desbloqueadas",
+    nextEasiest: "Próximas mais fáceis",
+    nextHint: "As que mais jogadores têm, entre as que faltam para você.",
+    sortCommon: "Mais comuns primeiro",
     tags: {
       missable: "Perdível",
       online: "Online",
@@ -221,6 +224,15 @@ const pt = {
       sync: "Atualizar no perfil",
     },
     profileShare: (name: string) => `Perfil de ${name} no Platinador`,
+    next: {
+      title: "O que platinar a seguir",
+      hint: "Jogos da sua biblioteca que estão mais perto da platina, pelas horas estimadas do guia.",
+      left: (n: number) =>
+        n === 1 ? "falta 1 conquista" : `faltam ${n} conquistas`,
+      hoursLeft: (h: number) => `~${h} h restantes`,
+      noGuide: "Sem guia ainda",
+      openGuide: "Abrir guia",
+    },
   },
 };
 
@@ -299,6 +311,9 @@ const en: Dictionary = {
     notRated: "not rated",
     unlocked: "Unlocked",
     hideUnlocked: "Hide unlocked",
+    nextEasiest: "Easiest next",
+    nextHint: "The ones most players have, among those you're missing.",
+    sortCommon: "Most common first",
     tags: {
       missable: "Missable",
       online: "Online",
@@ -446,6 +461,15 @@ const en: Dictionary = {
       sync: "Refresh on your profile",
     },
     profileShare: (name: string) => `${name}'s profile on Platinador`,
+    next: {
+      title: "What to platinum next",
+      hint: "Games in your library closest to platinum, by the guide's time estimate.",
+      left: (n: number) =>
+        n === 1 ? "1 achievement left" : `${n} achievements left`,
+      hoursLeft: (h: number) => `~${h} h left`,
+      noGuide: "No guide yet",
+      openGuide: "Open guide",
+    },
   },
 };
 

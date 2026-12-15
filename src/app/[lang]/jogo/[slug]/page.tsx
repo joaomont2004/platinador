@@ -222,6 +222,9 @@ export default async function GamePage({
           labels={{
             unlocked: dict.game.unlocked,
             hideUnlocked: dict.game.hideUnlocked,
+            nextEasiest: dict.game.nextEasiest,
+            nextHint: dict.game.nextHint,
+            sortCommon: dict.game.sortCommon,
             search: dict.game.search,
             allTags: dict.game.allTags,
             noResults: dict.game.noResults,

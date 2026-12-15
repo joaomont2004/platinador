@@ -21,6 +21,8 @@ export async function getLibrary(userId: string, limit = 500) {
       unlocked: userGames.unlocked,
       total: userGames.total,
       guideSlug: games.slug,
+      guideHours: games.hours,
+      guideDifficulty: games.difficulty,
     })
     .from(userGames)
     .leftJoin(

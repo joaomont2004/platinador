@@ -4,10 +4,12 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { AdSlot } from "@/components/ad-slot";
 import { publicConfig } from "@/lib/public-config";
+import { BuyLinks } from "@/components/game/buy-links";
 import { AchievementList } from "@/components/game/achievement-list";
 import { Checklist } from "@/components/game/checklist";
 import { GameSummary } from "@/components/game/game-summary";
 import { Roadmap } from "@/components/game/roadmap";
+import { SuggestForm } from "@/components/game/suggest-form";
 import { CommunityGuides, SourcesFooter } from "@/components/game/sources";
 import { WithSidebarAd } from "@/components/layout/with-sidebar-ad";
 import { Markdown } from "@/components/markdown";
@@ -163,6 +165,7 @@ export default async function GamePage({
         }
         dict={dict}
       />
+      <BuyLinks name={game.nameEn} dict={dict} />
       <Roadmap steps={steps} lang={locale} dict={dict} />
       {items.length > 0 && (
         <Checklist
@@ -231,6 +234,15 @@ export default async function GamePage({
         />
       </section>
       <CommunityGuides guides={communityGuides} dict={dict} />
+      <SuggestForm
+        appId={game.appId}
+        lang={locale}
+        labels={dict.suggest}
+        achievements={achievements.map((a) => ({
+          id: a.id,
+          name: locale === "pt" ? (a.namePt ?? a.nameEn) : a.nameEn,
+        }))}
+      />
       <SourcesFooter sources={sources} dict={dict} />
     </WithSidebarAd>
   );

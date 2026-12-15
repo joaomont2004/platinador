@@ -36,8 +36,11 @@ Vercel estiver no ar.
 3. Segredos (um por vez, colando o valor quando pedir):
    `npx wrangler secret put STEAM_API_KEY`, `DATABASE_URL`, `SESSION_SECRET`,
    `CRON_SECRET` e, se houver, `SENTRY_DSN`.
-4. `npm run cf:build && npm run cf:deploy`. O wrangler cria sozinho o KV e o
-   D1 na primeira vez.
+4. `npm run cf:build`, depois `npx wrangler deploy` (só na primeira vez: cria
+   o KV e o D1 e liga os dois ao Worker; se perguntar, escolha criar novos) e
+   por fim `npm run cf:deploy` (preenche o cache e a tabela de tags). Sem o
+   `wrangler deploy` antes, o `cf:deploy` falha com "No KV namespace ID found".
+   Nos deploys seguintes basta `npm run cf:build && npm run cf:deploy`.
 5. Testar em `https://platinador.<subdominio>.workers.dev` (lembrar de ajustar
    `APP_URL` em `wrangler.jsonc` para esse endereço durante o teste, por
    causa do retorno do login Steam).

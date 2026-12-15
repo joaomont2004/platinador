@@ -40,6 +40,7 @@ const pt = {
     signOut: "Sair",
     signOutAll: "Sair de todas as sessões",
     account: "Minha conta",
+    editor: "Painel de editor",
     loading: "Carregando…",
   },
   game: {
@@ -226,6 +227,7 @@ const en: Dictionary = {
     signOut: "Sign out",
     signOutAll: "Sign out of all sessions",
     account: "My account",
+    editor: "Editor panel",
     loading: "Loading…",
   },
   game: {

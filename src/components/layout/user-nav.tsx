@@ -2,7 +2,7 @@ import Link from "next/link";
 import type { Locale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/dictionaries";
 import { localePath } from "@/i18n/urls";
-import { getCurrentUser } from "@/lib/auth/dal";
+import { getCurrentUser, hasRole } from "@/lib/auth/dal";
 
 /** Lê a sessão: renderize sempre dentro de <Suspense>. */
 export async function UserNav({
@@ -27,21 +27,31 @@ export async function UserNav({
     );
   }
   return (
-    <Link
-      href={localePath(lang, "/conta")}
-      className="text-foreground flex items-center gap-2 hover:underline"
-    >
-      {user.avatarUrl && (
-        // eslint-disable-next-line @next/next/no-img-element -- avatar da CDN da Steam
-        <img
-          src={user.avatarUrl}
-          alt=""
-          width={24}
-          height={24}
-          className="rounded"
-        />
+    <span className="flex items-center gap-4">
+      {hasRole(user, "editor") && (
+        <Link
+          href={localePath(lang, "/editor")}
+          className="text-foreground font-medium hover:underline"
+        >
+          {dict.auth.editor}
+        </Link>
       )}
-      {user.name}
-    </Link>
+      <Link
+        href={localePath(lang, "/conta")}
+        className="text-foreground flex items-center gap-2 hover:underline"
+      >
+        {user.avatarUrl && (
+          // eslint-disable-next-line @next/next/no-img-element -- avatar da CDN da Steam
+          <img
+            src={user.avatarUrl}
+            alt=""
+            width={24}
+            height={24}
+            className="rounded"
+          />
+        )}
+        {user.name}
+      </Link>
+    </span>
   );
 }

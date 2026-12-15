@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
+import { Alegreya_Sans, Cinzel, Geist_Mono } from "next/font/google";
 import { notFound } from "next/navigation";
 import { Analytics } from "@/components/analytics";
 import { ConsentBanner } from "@/components/consent-banner";
@@ -11,9 +11,16 @@ import { getDictionary } from "@/i18n/dictionaries";
 import { localePath } from "@/i18n/urls";
 import "../globals.css";
 
-const geistSans = Geist({
+const bodySans = Alegreya_Sans({
   variable: "--font-sans",
   subsets: ["latin"],
+  weight: ["400", "500", "700"],
+});
+
+const display = Cinzel({
+  variable: "--font-display",
+  subsets: ["latin"],
+  weight: ["500", "700"],
 });
 
 const geistMono = Geist_Mono({
@@ -53,7 +60,7 @@ export default async function RootLayout({
   return (
     <html
       lang={htmlLang[lang]}
-      className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
+      className={`dark ${bodySans.variable} ${display.variable} ${geistMono.variable} h-full antialiased`}
     >
       <body className="flex min-h-full flex-col">
         <SiteHeader lang={lang} dict={dict} />

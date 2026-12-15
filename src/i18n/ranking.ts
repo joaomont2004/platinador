@@ -8,6 +8,8 @@ const pt = {
   challengeText:
     "Platine este jogo até o fim do mês para ganhar o selo no seu perfil. Vale para quem tem perfil público.",
   viewGuide: "Ver o guia",
+  homeCardText: "Platine até o fim do mês e ganhe um selo no perfil.",
+  seeRanking: "Ranking",
   boardTitle: "Quem já platinou",
   boardEmpty: "Ninguém platinou este jogo ainda. Seja o primeiro!",
   onTime: "No prazo",
@@ -40,6 +42,9 @@ const en: typeof pt = {
   challengeText:
     "Platinum this game before the end of the month to earn the badge on your profile. Applies to users with a public profile.",
   viewGuide: "View the guide",
+  homeCardText:
+    "Platinum it by the end of the month and earn a badge on your profile.",
+  seeRanking: "Leaderboard",
   boardTitle: "Who has platinumed it",
   boardEmpty: "Nobody has platinumed this game yet. Be the first!",
   onTime: "On time",

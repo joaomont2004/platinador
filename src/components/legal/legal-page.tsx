@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { Markdown } from "@/components/markdown";
 import { getLegalDoc, type LegalDoc } from "@/content/legal";
 import { hasLocale } from "@/i18n/config";
+import { supportText } from "@/i18n/support";
 import { alternates } from "@/i18n/urls";
 import { publicConfig } from "@/lib/public-config";
 
@@ -40,6 +41,20 @@ export async function LegalPage({
       <Markdown className="mt-6 leading-relaxed [&_h3]:mt-8 [&_h3]:text-lg [&_h3]:font-semibold">
         {d.body}
       </Markdown>
+      {doc === "sobre" && publicConfig.supportUrl ? (
+        <p className="mt-6 leading-relaxed">
+          {supportText(lang).aboutBefore}
+          <a
+            href={publicConfig.supportUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="underline underline-offset-4"
+          >
+            {supportText(lang).aboutLink}
+          </a>
+          .
+        </p>
+      ) : null}
     </main>
   );
 }

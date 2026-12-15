@@ -21,7 +21,9 @@ import {
   getGameWithAchievements,
   getPublishedGames,
 } from "@/lib/games/queries";
+import { rarestPercent } from "@/lib/games/stats";
 import { JsonLd } from "@/lib/seo/json-ld";
+import { GuideProgress } from "@/components/game/guide-progress";
 
 // Com Cache Components é preciso ao menos um param; sem banco (CI) usamos
 // um marcador que vira 404. Os demais jogos são gerados na 1ª visita e
@@ -75,9 +77,6 @@ export async function generateMetadata({
       description,
       locale: ogLocale[locale],
       url: localePath(locale, `/jogo/${game.slug}`),
-      images: game.headerImageUrl
-        ? [{ url: game.headerImageUrl, width: 460, height: 215, alt: name }]
-        : undefined,
     },
   };
 }
@@ -120,7 +119,9 @@ export default async function GamePage({
               ),
               inLanguage: locale === "pt" ? "pt-BR" : "en",
               image: game.headerImageUrl ?? undefined,
-              dateModified: game.updatedAt.toISOString(),
+              dateModified: (
+                data.contentUpdatedAt ?? game.updatedAt
+              ).toISOString(),
               mainEntityOfPage: url,
               about: { "@type": "VideoGame", name: game.nameEn },
               publisher: { "@type": "Organization", name: dict.site.name },
@@ -163,8 +164,27 @@ export default async function GamePage({
         buggedCount={
           achievements.filter((a) => a.tags.includes("bugged")).length
         }
+        rarest={rarestPercent(achievements)}
+        updatedAt={data.contentUpdatedAt}
+        lang={locale}
         dict={dict}
-      />
+      >
+        <GuideProgress
+          appId={game.appId}
+          achievementIds={achievements.map((a) => a.id)}
+          path={localePath(locale, `/jogo/${game.slug}`)}
+          profileHref={localePath(locale, "/perfil")}
+          labels={{
+            label: dict.plat.progress.label,
+            platinumTitle: dict.plat.progress.platinumTitle,
+            platinumText: dict.plat.progress.platinumText(name),
+            shareText: dict.plat.progress.shareText(name),
+            guideShareText: dict.game.guideTitle(name),
+            sync: dict.plat.progress.sync,
+            share: dict.plat.share,
+          }}
+        />
+      </GameSummary>
       <BuyLinks name={game.nameEn} dict={dict} />
       <Roadmap steps={steps} lang={locale} dict={dict} />
       {items.length > 0 && (
@@ -205,6 +225,9 @@ export default async function GamePage({
           labels={{
             unlocked: dict.game.unlocked,
             hideUnlocked: dict.game.hideUnlocked,
+            nextEasiest: dict.game.nextEasiest,
+            nextHint: dict.game.nextHint,
+            sortCommon: dict.game.sortCommon,
             search: dict.game.search,
             allTags: dict.game.allTags,
             noResults: dict.game.noResults,

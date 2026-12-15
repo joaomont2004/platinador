@@ -9,7 +9,16 @@ import { hasLocale, type Locale } from "@/i18n/config";
 import { getDictionary, type Dictionary } from "@/i18n/dictionaries";
 import { requireUser } from "@/lib/auth/dal";
 import { syncNow } from "@/lib/profile/actions";
-import { getLibrary, getProfileState } from "@/lib/profile/queries";
+import {
+  getLibrary,
+  getPlatinums,
+  getProfileState,
+} from "@/lib/profile/queries";
+import { NextUp } from "@/components/profile/next-up";
+import { PlatinumShelf } from "@/components/profile/platinum-shelf";
+import { ProfileStats } from "@/components/profile/profile-stats";
+import { ShareButtons } from "@/components/share-buttons";
+import { localePath } from "@/i18n/urls";
 
 export async function generateMetadata({
   params,
@@ -58,6 +67,7 @@ async function Profile({
     getLibrary(user.id),
     searchParams,
   ]);
+  const platinums = await getPlatinums(library, user.id);
   const P = dict.profile;
   const flash: Record<string, string> = {
     ok: P.synced,
@@ -96,6 +106,17 @@ async function Profile({
           </ol>
         </div>
       )}
+      <ProfileStats library={library} dict={dict} />
+      {state?.publicProfile && state.handle && (
+        <ShareButtons
+          className="mt-4"
+          path={localePath(lang, `/u/${state.handle}`)}
+          text={dict.plat.profileShare(user.name)}
+          labels={dict.plat.share}
+        />
+      )}
+      <NextUp library={library} lang={lang} dict={dict} />
+      <PlatinumShelf platinums={platinums} lang={lang} dict={dict} />
       <h2 className="mt-8 text-xl font-semibold">
         {P.library} ({library.length})
       </h2>

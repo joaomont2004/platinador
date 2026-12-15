@@ -1,6 +1,9 @@
+import type { ReactNode } from "react";
 import { Markdown } from "@/components/markdown";
 import type { Game } from "@/db/schema";
+import type { Locale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/dictionaries";
+import { formatPercent } from "@/lib/games/stats";
 
 /** Cabeçalho: capa, números do guia e avisos. */
 export function GameSummary({
@@ -8,13 +11,20 @@ export function GameSummary({
   name,
   summary,
   buggedCount,
+  rarest,
+  lang,
   dict,
+  children,
 }: {
   game: Game;
   name: string;
   summary: string | null;
   buggedCount: number;
+  rarest: number | null;
+  lang: Locale;
   dict: Dictionary;
+  /** Ações abaixo do resumo (compartilhar, progresso). */
+  children?: ReactNode;
 }) {
   const g = dict.game;
   const stats = [
@@ -30,6 +40,15 @@ export function GameSummary({
       label: g.achievements,
       value: String(game.achievementCount),
     },
+    ...(rarest !== null
+      ? [
+          {
+            label: dict.plat.rarest,
+            value: formatPercent(rarest, lang),
+            title: `${formatPercent(rarest, lang)} ${dict.plat.rarestHint}`,
+          },
+        ]
+      : []),
     ...(game.playthroughs
       ? [{ label: "", value: g.playthroughs(game.playthroughs) }]
       : []),
@@ -61,6 +80,7 @@ export function GameSummary({
           {stats.map((s) => (
             <div
               key={s.label + s.value}
+              title={"title" in s ? s.title : undefined}
               className="bg-muted flex gap-1 rounded-md px-2 py-1"
             >
               {s.label && <dt className="text-muted-foreground">{s.label}</dt>}
@@ -85,6 +105,7 @@ export function GameSummary({
             {summary}
           </Markdown>
         )}
+        {children}
       </div>
     </section>
   );

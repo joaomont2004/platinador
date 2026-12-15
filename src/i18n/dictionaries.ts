@@ -183,6 +183,22 @@ const pt = {
     seeAll: "Ver todos os jogos",
     achievements: (n: number) => `${n} conquistas`,
   },
+  plat: {
+    share: {
+      label: "Compartilhar",
+      whatsapp: "WhatsApp",
+      copy: "Copiar link",
+      copied: "Link copiado!",
+      more: "Mais opções",
+    },
+    og: {
+      tagline: "Guias de platina da Steam com o seu progresso real",
+      guide: "Guia de platina",
+      rarest: "Mais rara",
+    },
+    rarest: "Mais rara",
+    rarestHint: "dos jogadores da Steam têm a conquista mais rara deste jogo",
+  },
 };
 
 export type Dictionary = typeof pt;
@@ -370,6 +386,22 @@ const en: Dictionary = {
     featured: "Featured guides",
     seeAll: "See all games",
     achievements: (n: number) => `${n} achievements`,
+  },
+  plat: {
+    share: {
+      label: "Share",
+      whatsapp: "WhatsApp",
+      copy: "Copy link",
+      copied: "Link copied!",
+      more: "More options",
+    },
+    og: {
+      tagline: "Steam platinum guides with your real progress",
+      guide: "Platinum guide",
+      rarest: "Rarest",
+    },
+    rarest: "Rarest",
+    rarestHint: "of Steam players have this game's rarest achievement",
   },
 };
 

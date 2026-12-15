@@ -221,7 +221,9 @@ export function Checklist({
         />
       </div>
 
-      {server.status === "guest" && (
+      {/* Mostrada também enquanto carrega: quem chega do Google quase sempre
+          é visitante, e assim o texto não empurra a lista depois. */}
+      {(server.status === "guest" || loading) && (
         <p className="text-muted-foreground mt-3 text-sm">{labels.guestNote}</p>
       )}
       {pendingImport.length > 0 && (

@@ -1,5 +1,5 @@
 import "server-only";
-import { and, desc, eq, inArray, max } from "drizzle-orm";
+import { and, desc, eq, inArray, isNull, max, sql } from "drizzle-orm";
 import { db } from "@/db";
 import {
   achievements,
@@ -104,3 +104,37 @@ export async function getPlatinums(library: LibraryEntry[], userId: string) {
 }
 
 export type PlatinumEntry = Awaited<ReturnType<typeof getPlatinums>>[number];
+
+/**
+ * "Platinas que caíram": jogos com guia em que a pessoa tem todas as
+ * conquistas antigas, mas faltam conquistas que chegaram depois da
+ * importação (DLC/update). Mesma regra de lib/games/platinum-drop.ts.
+ */
+export async function getLostPlatinums(userId: string) {
+  const isNew = sql`${achievements.createdAt} > ${games.createdAt} + interval '1 hour'`;
+  const has = sql`${userAchievements.userId} is not null`;
+  return db
+    .select({
+      appId: games.appId,
+      slug: games.slug,
+      nameEn: games.nameEn,
+      namePt: games.namePt,
+      missing: sql<number>`count(*) filter (where ${isNew} and not ${has})::int`,
+    })
+    .from(achievements)
+    .innerJoin(games, eq(games.appId, achievements.appId))
+    .leftJoin(
+      userAchievements,
+      and(
+        eq(userAchievements.achievementId, achievements.id),
+        eq(userAchievements.userId, userId),
+      ),
+    )
+    .where(and(eq(games.status, "published"), isNull(achievements.removedAt)))
+    .groupBy(games.appId)
+    .having(
+      sql`count(*) filter (where not ${isNew}) > 0
+        and count(*) filter (where not ${isNew} and not ${has}) = 0
+        and count(*) filter (where ${isNew} and not ${has}) > 0`,
+    );
+}

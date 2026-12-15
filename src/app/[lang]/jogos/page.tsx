@@ -110,8 +110,14 @@ async function Results({
         <p className="text-muted-foreground mt-8">{L.empty}</p>
       ) : (
         <div className="mt-8 grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
-          {list.map((g) => (
-            <GameCard key={g.appId} game={g} lang={lang} dict={dict} />
+          {list.map((g, i) => (
+            <GameCard
+              key={g.appId}
+              game={g}
+              lang={lang}
+              dict={dict}
+              priority={i === 0}
+            />
           ))}
         </div>
       )}

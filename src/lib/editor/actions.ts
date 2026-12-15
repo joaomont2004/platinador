@@ -251,6 +251,25 @@ export async function deleteItem(form: FormData) {
   redirect(gamePath(appId, "Item removido"));
 }
 
+/**
+ * Liga/desliga o destaque na home. Os destacados aparecem primeiro (o mais
+ * recente antes) e o resto das 6 vagas fica com os publicados recentes.
+ */
+export async function setFeatured(form: FormData) {
+  const user = await editor();
+  const appId = appIdOf(form);
+  const featured = form.get("featured") === "1";
+  await db
+    .update(games)
+    .set({ featuredAt: featured ? new Date() : null })
+    .where(and(eq(games.appId, appId), eq(games.status, "published")));
+  await log(user.id, appId, "featured", { featured });
+  revalidateTag(PUBLISHED_TAG, "max");
+  redirect(
+    `${EDITOR}?msg=${encodeURIComponent(featured ? "Destacado na home" : "Destaque removido")}`,
+  );
+}
+
 /** rascunho → revisão → publicado (publicar exige o checklist completo). */
 export async function setStatus(form: FormData) {
   const user = await editor();

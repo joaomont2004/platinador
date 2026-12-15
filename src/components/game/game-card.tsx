@@ -8,8 +8,11 @@ export function GameCard({
   game,
   lang,
   dict,
+  priority = false,
 }: {
   game: GameListItem;
+  /** Capa acima da dobra no celular: carrega já, com prioridade. */
+  priority?: boolean;
   lang: Locale;
   dict: Dictionary;
 }) {
@@ -26,7 +29,9 @@ export function GameCard({
           alt=""
           width={460}
           height={215}
-          loading="lazy"
+          loading={priority ? "eager" : "lazy"}
+          fetchPriority={priority ? "high" : undefined}
+          decoding="async"
           className="aspect-[460/215] w-full object-cover"
         />
       ) : (

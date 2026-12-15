@@ -1,6 +1,7 @@
 import { TrackFromQuery } from "@/components/analytics";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import Link from "next/link";
 import { Suspense } from "react";
 import { WithSidebarAd } from "@/components/layout/with-sidebar-ad";
 import { LibraryList } from "@/components/profile/library-list";
@@ -11,6 +12,7 @@ import { requireUser } from "@/lib/auth/dal";
 import { syncNow } from "@/lib/profile/actions";
 import {
   getLibrary,
+  getLostPlatinums,
   getPlatinums,
   getProfileState,
 } from "@/lib/profile/queries";
@@ -62,10 +64,11 @@ async function Profile({
   searchParams: PageProps<"/[lang]/perfil">["searchParams"];
 }) {
   const user = await requireUser();
-  const [state, library, sp] = await Promise.all([
+  const [state, library, sp, lost] = await Promise.all([
     getProfileState(user.id),
     getLibrary(user.id),
     searchParams,
+    getLostPlatinums(user.id).catch(() => []),
   ]);
   const platinums = await getPlatinums(library, user.id);
   const P = dict.profile;
@@ -114,6 +117,34 @@ async function Profile({
           text={dict.plat.profileShare(user.name)}
           labels={dict.plat.share}
         />
+      )}
+      {lost.length > 0 && (
+        <section
+          aria-labelledby="caiu"
+          className="mt-8 rounded-lg border border-amber-500/40 bg-amber-500/10 p-4"
+        >
+          <h2 id="caiu" className="text-lg font-semibold">
+            {dict.seo.lostProfileTitle}
+          </h2>
+          <p className="text-muted-foreground mt-1 text-sm">
+            {dict.seo.lostProfileHint}
+          </p>
+          <ul className="mt-3 space-y-1 text-sm">
+            {lost.map((g) => (
+              <li key={g.appId}>
+                <Link
+                  href={localePath(lang, `/jogo/${g.slug}`)}
+                  className="font-medium underline-offset-4 hover:underline"
+                >
+                  {lang === "pt" ? (g.namePt ?? g.nameEn) : g.nameEn}
+                </Link>{" "}
+                <span className="text-muted-foreground">
+                  · {dict.plat.next.left(g.missing)}
+                </span>
+              </li>
+            ))}
+          </ul>
+        </section>
       )}
       <NextUp library={library} lang={lang} dict={dict} />
       <PlatinumShelf platinums={platinums} lang={lang} dict={dict} />

@@ -22,6 +22,13 @@ import {
   getPublishedGames,
 } from "@/lib/games/queries";
 import { rarestPercent } from "@/lib/games/stats";
+import {
+  achievementSlugs,
+  hasAchievementPage,
+} from "@/lib/games/achievement-pages";
+import { isNewAchievement } from "@/lib/games/platinum-drop";
+import { similarGames } from "@/lib/games/similar";
+import { GameCard } from "@/components/game/game-card";
 import { JsonLd } from "@/lib/seo/json-ld";
 import { GuideProgress } from "@/components/game/guide-progress";
 
@@ -99,7 +106,30 @@ export default async function GamePage({
   const dict = getDictionary(locale);
   const name = gameName(game, locale);
   const base = appUrl();
-  const url = `${base}${localePath(locale, `/jogo/${game.slug}`)}`;
+  const guidePath = localePath(locale, `/jogo/${game.slug}`);
+  const url = `${base}${guidePath}`;
+  const slugs = achievementSlugs(achievements);
+  const itemCount = new Map<number, number>();
+  for (const it of items) {
+    if (it.achievementId) {
+      itemCount.set(
+        it.achievementId,
+        (itemCount.get(it.achievementId) ?? 0) + 1,
+      );
+    }
+  }
+  const pageHref = (a: (typeof achievements)[number]) =>
+    hasAchievementPage(a, locale, itemCount.get(a.id))
+      ? `${guidePath}/conquista/${slugs.get(a.id)}`
+      : null;
+  const newIds = achievements
+    .filter((a) => isNewAchievement(a.createdAt, game.createdAt))
+    .map((a) => a.id);
+  const similar = similarGames(
+    game,
+    await getPublishedGames().catch(() => []),
+    4,
+  );
 
   return (
     <WithSidebarAd adLabel={dict.site.ad}>
@@ -119,12 +149,27 @@ export default async function GamePage({
               ),
               inLanguage: locale === "pt" ? "pt-BR" : "en",
               image: game.headerImageUrl ?? undefined,
+              datePublished: game.createdAt.toISOString(),
               dateModified: (
                 data.contentUpdatedAt ?? game.updatedAt
               ).toISOString(),
               mainEntityOfPage: url,
-              about: { "@type": "VideoGame", name: game.nameEn },
-              publisher: { "@type": "Organization", name: dict.site.name },
+              about: {
+                "@type": "VideoGame",
+                name: game.nameEn,
+                gamePlatform: "PC",
+                url: `https://store.steampowered.com/app/${game.appId}/`,
+              },
+              author: {
+                "@type": "Organization",
+                name: dict.site.name,
+                url: `${base}${localePath(locale, "/sobre")}`,
+              },
+              publisher: {
+                "@type": "Organization",
+                name: dict.site.name,
+                url: base,
+              },
             },
             {
               "@type": "BreadcrumbList",
@@ -172,7 +217,8 @@ export default async function GamePage({
         <GuideProgress
           appId={game.appId}
           achievementIds={achievements.map((a) => a.id)}
-          path={localePath(locale, `/jogo/${game.slug}`)}
+          newAchievementIds={newIds}
+          path={guidePath}
           profileHref={localePath(locale, "/perfil")}
           labels={{
             label: dict.plat.progress.label,
@@ -181,12 +227,26 @@ export default async function GamePage({
             shareText: dict.plat.progress.shareText(name),
             guideShareText: dict.game.guideTitle(name),
             sync: dict.plat.progress.sync,
+            lostTitle: dict.seo.lostTitle,
+            lostText: dict.seo.lostText,
+            lostTextOne: dict.seo.lostTextOne,
+            lostSee: dict.seo.lostSee,
             share: dict.plat.share,
           }}
         />
       </GameSummary>
       <BuyLinks name={game.nameEn} dict={dict} />
-      <Roadmap steps={steps} lang={locale} dict={dict} />
+      <Roadmap
+        steps={steps}
+        achievements={achievements.map((a) => ({
+          id: a.id,
+          nameEn: a.nameEn,
+          namePt: a.namePt,
+          missable: a.tags.includes("missable"),
+        }))}
+        lang={locale}
+        dict={dict}
+      />
       {items.length > 0 && (
         <Checklist
           appId={game.appId}
@@ -235,6 +295,8 @@ export default async function GamePage({
             globalPercent: dict.game.globalPercent,
             hidden: dict.game.hidden,
             tags: dict.game.tags,
+            pageLink: dict.seo.tipLink,
+            newBadge: dict.seo.newBadge,
           }}
           items={achievements.map((a) => {
             const tipText =
@@ -252,10 +314,24 @@ export default async function GamePage({
               iconUrl: a.iconUrl,
               globalPercent: a.globalPercent,
               tags: a.tags,
+              pageHref: pageHref(a),
+              isNew: newIds.includes(a.id),
             };
           })}
         />
       </section>
+      {similar.length > 0 && (
+        <section aria-labelledby="parecidos" className="mt-10">
+          <h2 id="parecidos" className="mb-4 text-xl font-semibold">
+            {dict.seo.similarTitle}
+          </h2>
+          <div className="grid gap-4 sm:grid-cols-2">
+            {similar.map((g) => (
+              <GameCard key={g.appId} game={g} lang={locale} dict={dict} />
+            ))}
+          </div>
+        </section>
+      )}
       <CommunityGuides guides={communityGuides} dict={dict} />
       <SuggestForm
         appId={game.appId}

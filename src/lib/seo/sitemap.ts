@@ -63,6 +63,7 @@ export async function sitemapEntries(id: string): Promise<SitemapEntry[]> {
   return [
     entry(""),
     entry("/jogos"),
+    entry("/ofertas"),
     ...["/sobre", "/contato", "/privacidade", "/termos"].map((p) => entry(p)),
     ...games.map((g) => entry(`/jogo/${g.slug}`, g.updatedAt)),
     ...achievementEntries,

@@ -2,9 +2,11 @@ import { TrackOnMount } from "@/components/analytics";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { Suspense } from "react";
 import { AdSlot } from "@/components/ad-slot";
 import { publicConfig } from "@/lib/public-config";
 import { BuyLinks } from "@/components/game/buy-links";
+import { SteamDeal } from "@/components/game/steam-deal";
 import { AchievementList } from "@/components/game/achievement-list";
 import { Checklist } from "@/components/game/checklist";
 import { GameSummary } from "@/components/game/game-summary";
@@ -215,6 +217,9 @@ export default async function GamePage({
       >
         {overlayTexts[locale].link}
       </Link>
+      <Suspense fallback={null}>
+        <SteamDeal appId={game.appId} lang={locale} />
+      </Suspense>
       <BuyLinks name={game.nameEn} dict={dict} />
       <Roadmap {...roadmapProps(ctx)} />
       {items.length > 0 && <Checklist {...checklistProps(ctx)} />}

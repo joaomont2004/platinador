@@ -18,7 +18,8 @@
   // Cron diário: 07:00 UTC = 04:00 em Brasília (igual ao vercel.json).
   "triggers": { "crons": ["0 7 * * *"] },
   "observability": { "enabled": true },
-  // Variáveis públicas. Segredos (STEAM_API_KEY, DATABASE_URL,
-  // SESSION_SECRET, CRON_SECRET, SENTRY_DSN) vão com `wrangler secret put`.
-  "vars": { "APP_URL": "https://platinador.com" },
+  // Sem "vars": tudo vai com `wrangler secret put`, que sobrevive aos deploys
+  // (STEAM_API_KEY, DATABASE_URL, SESSION_SECRET, CRON_SECRET, APP_URL e,
+  // se houver, SENTRY_DSN). APP_URL fica como segredo para trocar entre o
+  // endereço workers.dev e platinador.com sem editar este arquivo.
 }

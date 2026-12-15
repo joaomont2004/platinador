@@ -35,20 +35,32 @@ Vercel estiver no ar.
 2. `npx wrangler login`.
 3. Segredos (um por vez, colando o valor quando pedir):
    `npx wrangler secret put STEAM_API_KEY`, `DATABASE_URL`, `SESSION_SECRET`,
-   `CRON_SECRET` e, se houver, `SENTRY_DSN`.
-4. `npm run cf:build`, depois `npx wrangler deploy` (só na primeira vez: cria
-   o KV e o D1 e liga os dois ao Worker; se perguntar, escolha criar novos) e
-   por fim `npm run cf:deploy` (preenche o cache e a tabela de tags). Sem o
-   `wrangler deploy` antes, o `cf:deploy` falha com "No KV namespace ID found".
-   Nos deploys seguintes basta `npm run cf:build && npm run cf:deploy`.
-5. Testar em `https://platinador.<subdominio>.workers.dev` (lembrar de ajustar
-   `APP_URL` em `wrangler.jsonc` para esse endereço durante o teste, por
-   causa do retorno do login Steam).
-6. Domínio: em Workers > platinador > Settings > Domains, adicionar
+   `CRON_SECRET`, `APP_URL` e, se houver, `SENTRY_DSN`. No começo, `APP_URL`
+   é o endereço workers.dev (ex.: `https://platinador.SEU-SUBDOMINIO.workers.dev`,
+   sem barra no final); o login Steam volta para ele. Quando o domínio estiver
+   ligado, rode `npx wrangler secret put APP_URL` de novo com
+   `https://platinador.com`. Trocar segredo já vale na hora, sem novo deploy.
+4. Só na primeira vez, criar o cache e a tabela de tags (se perguntar se
+   deve editar a config, responda N):
+   `npx wrangler kv namespace create NEXT_INC_CACHE_KV` e
+   `npx wrangler d1 create platinador-tag-cache`. Os ids que aparecerem vão
+   em `wrangler.jsonc` (`kv_namespaces[0].id` e
+   `d1_databases[0].database_id`). Sem eles, o deploy falha com "No KV
+   namespace ID found".
+5. `npm run cf:build && npm run cf:deploy` (todo deploy é assim).
+6. Testar em `https://platinador.<subdominio>.workers.dev`, inclusive o login.
+7. Domínio: em Workers > platinador > Settings > Domains, adicionar
    `platinador.com` (o domínio precisa estar na mesma conta Cloudflare).
 
 Alternativa sem terminal: Workers Builds (conectar o repositório no painel),
 com build `npm run cf:build` e deploy `npx opennextjs-cloudflare deploy`.
+
+## Build sem `.env.local`
+
+O `cf:build` funciona sem variáveis locais. O log mostra erros
+"Variáveis de ambiente inválidas" vindos de `getPublishedGames`: são
+esperados (o mesmo acontece no CI). Nesse caso as páginas de jogo e as listas
+não vêm prontas do build; são geradas na primeira visita e ficam em cache.
 
 ## Medições (14/12/2026, local com wrangler dev)
 

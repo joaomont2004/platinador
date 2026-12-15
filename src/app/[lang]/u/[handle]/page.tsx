@@ -11,6 +11,9 @@ import { PlatinumShelf } from "@/components/profile/platinum-shelf";
 import { ProfileStats } from "@/components/profile/profile-stats";
 import { ShareButtons } from "@/components/share-buttons";
 import { localePath } from "@/i18n/urls";
+import { rankingText } from "@/i18n/ranking";
+import { getChallengeBadges } from "@/lib/ranking/queries";
+import { TrophyMark } from "@/components/layout/trophy-mark";
 
 export const metadata: Metadata = { robots: { index: false } };
 
@@ -48,7 +51,11 @@ async function PublicProfile({
   const user = await getPublicUser(handle);
   if (!user) notFound();
   const library = await getLibrary(user.id);
-  const platinums = await getPlatinums(library, user.id);
+  const [platinums, badges] = await Promise.all([
+    getPlatinums(library, user.id),
+    getChallengeBadges(user.id),
+  ]);
+  const rt = rankingText(lang);
   return (
     <>
       <div className="flex items-center gap-4">
@@ -74,6 +81,29 @@ async function PublicProfile({
         labels={dict.plat.share}
       />
       <PlatinumShelf platinums={platinums} lang={lang} dict={dict} />
+      {badges.length > 0 && (
+        <section aria-labelledby="desafios" className="mt-8">
+          <h2 id="desafios" className="text-xl font-semibold">
+            {rt.badgesTitle}
+          </h2>
+          <ul className="mt-3 flex flex-wrap gap-2">
+            {badges.map((b) => (
+              <li
+                key={b.month}
+                className="border-primary/40 bg-card flex items-center gap-2 rounded-lg border px-3 py-2 text-sm"
+              >
+                <TrophyMark className="text-primary size-4" />
+                {rt.badge(
+                  rt.monthLabel(b.month),
+                  lang === "pt"
+                    ? (b.game.namePt ?? b.game.nameEn)
+                    : b.game.nameEn,
+                )}
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
       <h2 className="mt-8 text-xl font-semibold">{dict.profile.library}</h2>
       <LibraryList games={library.slice(0, 100)} lang={lang} dict={dict} />
     </>

@@ -21,10 +21,13 @@ Vercel estiver no ar.
 ## Comandos
 
 - `npm run cf:build`: gera `.open-next/`.
+- `npm run cf:deploy`: publica o build atual. Não mexe no banco e não precisa
+  de `.env.local`: o Worker lê os segredos que foram cadastrados no wrangler. Rode `npm run cf:build` antes.
+- `npm run db:migrate`: aplica migrações novas. Rode à parte, só quando houver
+  migração nova, com `DATABASE_URL` no `.env.local` (enquanto a Vercel estiver
+  no ar, o build de produção dela já faz isso).
 - `npm run cf:preview`: build + servidor local do Worker (porta 8787). Precisa
   de um `.dev.vars` com as mesmas variáveis do `.env.local`.
-- `npm run cf:deploy`: aplica migrações (precisa de `DATABASE_URL`) e publica.
-  Rode `npm run cf:build` antes.
 
 ## Primeiro deploy (feito pelo dono da conta)
 

@@ -100,7 +100,6 @@ export default async function GamePage({
   const {
     game,
     achievements,
-    steps,
     items,
     communityGuides,
     sources,

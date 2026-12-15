@@ -53,7 +53,7 @@ export default async function RootLayout({
   return (
     <html
       lang={htmlLang[lang]}
-      className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
+      className={`dark ${geistSans.variable} ${geistMono.variable} h-full antialiased`}
     >
       <body className="flex min-h-full flex-col">
         <SiteHeader lang={lang} dict={dict} />

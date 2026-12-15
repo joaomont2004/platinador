@@ -13,9 +13,9 @@ export function SiteHeader({ lang, dict }: { lang: Locale; dict: Dictionary }) {
       <div className="mx-auto flex h-14 max-w-7xl items-center justify-between px-4">
         <Link
           href={localePath(lang)}
-          className="font-heading flex items-center gap-2 text-xl font-bold tracking-wide"
+          className="flex items-center gap-2 text-lg font-semibold tracking-tight"
         >
-          <TrophyMark className="text-primary size-6" />
+          <TrophyMark className="text-primary size-5" />
           {dict.site.name}
         </Link>
         <nav className="text-muted-foreground flex items-center gap-4 text-sm">

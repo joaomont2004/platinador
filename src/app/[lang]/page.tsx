@@ -28,12 +28,7 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
       <Suspense>
         <LoginError message={dict.home.loginError} />
       </Suspense>
-      <div aria-hidden="true" className="ornament mb-4 max-w-xs">
-        <svg viewBox="0 0 10 10" className="size-2.5" fill="none">
-          <path d="M5 0.8 9.2 5 5 9.2 0.8 5z" stroke="currentColor" />
-        </svg>
-      </div>
-      <h1 className="text-3xl font-bold sm:text-4xl">{dict.home.heading}</h1>
+      <h1 className="text-3xl font-bold tracking-tight">{dict.home.heading}</h1>
       <p className="text-muted-foreground mt-3 max-w-prose">
         {dict.home.intro}
       </p>

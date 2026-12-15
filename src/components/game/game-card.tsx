@@ -17,7 +17,7 @@ export function GameCard({
   return (
     <Link
       href={localePath(lang, `/jogo/${game.slug}`)}
-      className="group focus-visible:ring-ring/50 bg-card hover:border-primary/60 block overflow-hidden rounded-lg border transition-colors outline-none focus-visible:ring-3"
+      className="group focus-visible:ring-ring/50 block overflow-hidden rounded-lg border outline-none focus-visible:ring-3"
     >
       {game.headerImageUrl ? (
         // eslint-disable-next-line @next/next/no-img-element -- capa da CDN da Steam
@@ -33,9 +33,7 @@ export function GameCard({
         <div className="bg-muted aspect-[460/215]" />
       )}
       <div className="p-3">
-        <p className="font-heading group-hover:text-primary font-bold tracking-wide">
-          {name}
-        </p>
+        <p className="font-medium group-hover:underline">{name}</p>
         <p className="text-muted-foreground mt-1 text-xs">
           {[
             game.difficulty && `${dict.game.difficulty} ${game.difficulty}/10`,

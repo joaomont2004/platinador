@@ -12,6 +12,7 @@ export function GameSummary({
   summary,
   buggedCount,
   rarest,
+  updatedAt,
   lang,
   dict,
   children,
@@ -21,6 +22,8 @@ export function GameSummary({
   summary: string | null;
   buggedCount: number;
   rarest: number | null;
+  /** Última mudança no conteúdo do guia. */
+  updatedAt: Date | null;
   lang: Locale;
   dict: Dictionary;
   /** Ações abaixo do resumo (compartilhar, progresso). */
@@ -53,10 +56,18 @@ export function GameSummary({
       ? [{ label: "", value: g.playthroughs(game.playthroughs) }]
       : []),
   ];
+  const f = dict.plat.facts;
   const warnings = [
     game.hasMissable && g.missable,
     game.hasOnline && g.online,
     buggedCount > 0 && g.bugged(buggedCount),
+    game.freeRoam === false && f.freeRoamNo,
+  ].filter(Boolean) as string[];
+  // Boas notícias da ficha (estilo "dificuldade não afeta").
+  const facts = [
+    game.difficultyAffects === false && f.difficultyNo,
+    game.difficultyAffects === true && f.difficultyYes,
+    game.freeRoam === true && f.freeRoamYes,
   ].filter(Boolean) as string[];
 
   return (
@@ -100,10 +111,32 @@ export function GameSummary({
             ))}
           </ul>
         )}
+        {facts.length > 0 && (
+          <ul className="mt-2 flex flex-wrap gap-2 text-sm">
+            {facts.map((t) => (
+              <li
+                key={t}
+                className="text-muted-foreground rounded-md border px-2 py-1"
+              >
+                ✓ {t}
+              </li>
+            ))}
+          </ul>
+        )}
         {summary && (
           <Markdown className="text-muted-foreground mt-3 max-w-prose">
             {summary}
           </Markdown>
+        )}
+        {updatedAt && (
+          <p className="text-muted-foreground mt-3 text-xs">
+            {f.updated(
+              new Intl.DateTimeFormat(lang === "pt" ? "pt-BR" : "en", {
+                dateStyle: "long",
+                timeZone: "America/Sao_Paulo",
+              }).format(updatedAt),
+            )}
+          </p>
         )}
         {children}
       </div>

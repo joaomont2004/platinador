@@ -201,6 +201,13 @@ const pt = {
     },
     rarest: "Mais rara",
     rarestHint: "dos jogadores da Steam têm a conquista mais rara deste jogo",
+    facts: {
+      difficultyNo: "Dificuldade não afeta conquistas",
+      difficultyYes: "Há conquistas de dificuldade",
+      freeRoamYes: "Dá para voltar depois do final",
+      freeRoamNo: "Não dá para voltar depois do final: faça tudo antes",
+      updated: (d: string) => `Guia atualizado em ${d}`,
+    },
     stats: {
       platinums: "Platinas",
       inProgress: "Em andamento",
@@ -440,6 +447,13 @@ const en: Dictionary = {
     },
     rarest: "Rarest",
     rarestHint: "of Steam players have this game's rarest achievement",
+    facts: {
+      difficultyNo: "Difficulty doesn't affect achievements",
+      difficultyYes: "Has difficulty achievements",
+      freeRoamYes: "You can go back after the ending",
+      freeRoamNo: "No going back after the ending: do everything first",
+      updated: (d: string) => `Guide updated on ${d}`,
+    },
     stats: {
       platinums: "Platinums",
       inProgress: "In progress",

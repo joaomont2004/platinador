@@ -206,6 +206,30 @@ async function GameEditor({
               />{" "}
               Perdíveis
             </label>
+            <label className="flex flex-col gap-1">
+              Dificuldade afeta conquistas?
+              <select
+                name="difficultyAffects"
+                defaultValue={triValue(game.difficultyAffects)}
+                className={`${input} w-40`}
+              >
+                <option value="">Não informado</option>
+                <option value="yes">Sim</option>
+                <option value="no">Não</option>
+              </select>
+            </label>
+            <label className="flex flex-col gap-1">
+              Dá para voltar depois do final?
+              <select
+                name="freeRoam"
+                defaultValue={triValue(game.freeRoam)}
+                className={`${input} w-40`}
+              >
+                <option value="">Não informado</option>
+                <option value="yes">Sim</option>
+                <option value="no">Não</option>
+              </select>
+            </label>
           </div>
           <div className="grid gap-3 md:grid-cols-2">
             <MarkdownField
@@ -479,3 +503,5 @@ async function GameEditor({
     </div>
   );
 }
+
+const triValue = (v: boolean | null) => (v === null ? "" : v ? "yes" : "no");

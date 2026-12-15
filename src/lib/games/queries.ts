@@ -8,6 +8,8 @@ import {
   inArray,
   isNull,
   lte,
+  max,
+  ne,
   or,
 } from "drizzle-orm";
 import { cacheLife, cacheTag } from "next/cache";
@@ -16,6 +18,7 @@ import {
   achievements,
   achievementTags,
   communityGuides,
+  editLog,
   games,
   sources,
   items,
@@ -41,35 +44,45 @@ export async function getGameWithAchievements(slug: string) {
   if (!game) return null;
   cacheTag(gameTag(game.appId));
 
-  const [list, roadmap, checklist, guides, sourceRows] = await Promise.all([
-    db
-      .select()
-      .from(achievements)
-      .where(
-        and(eq(achievements.appId, game.appId), isNull(achievements.removedAt)),
-      )
-      .orderBy(asc(achievements.id)),
-    db
-      .select()
-      .from(steps)
-      .where(eq(steps.appId, game.appId))
-      .orderBy(asc(steps.position)),
-    db
-      .select()
-      .from(items)
-      .where(eq(items.appId, game.appId))
-      .orderBy(asc(items.position), asc(items.id)),
-    db
-      .select()
-      .from(communityGuides)
-      .where(eq(communityGuides.appId, game.appId))
-      .orderBy(asc(communityGuides.rank)),
-    db
-      .select()
-      .from(sources)
-      .where(eq(sources.appId, game.appId))
-      .orderBy(asc(sources.id)),
-  ]);
+  const [list, roadmap, checklist, guides, sourceRows, [lastEdit]] =
+    await Promise.all([
+      db
+        .select()
+        .from(achievements)
+        .where(
+          and(
+            eq(achievements.appId, game.appId),
+            isNull(achievements.removedAt),
+          ),
+        )
+        .orderBy(asc(achievements.id)),
+      db
+        .select()
+        .from(steps)
+        .where(eq(steps.appId, game.appId))
+        .orderBy(asc(steps.position)),
+      db
+        .select()
+        .from(items)
+        .where(eq(items.appId, game.appId))
+        .orderBy(asc(items.position), asc(items.id)),
+      db
+        .select()
+        .from(communityGuides)
+        .where(eq(communityGuides.appId, game.appId))
+        .orderBy(asc(communityGuides.rank)),
+      db
+        .select()
+        .from(sources)
+        .where(eq(sources.appId, game.appId))
+        .orderBy(asc(sources.id)),
+      db
+        .select({ at: max(editLog.createdAt) })
+        .from(editLog)
+        .where(
+          and(eq(editLog.appId, game.appId), ne(editLog.action, "import")),
+        ),
+    ]);
 
   const tagRows = list.length
     ? await db
@@ -92,12 +105,27 @@ export async function getGameWithAchievements(slug: string) {
 
   return {
     game,
+    contentUpdatedAt: contentDate([
+      lastEdit?.at ?? null,
+      ...roadmap.map((r) => r.updatedAt),
+      ...checklist.map((r) => r.updatedAt),
+    ]),
     steps: roadmap,
     items: checklist,
     communityGuides: guides,
     sources: sourceRows,
     achievements: list.map((a) => ({ ...a, tags: tagsById.get(a.id) ?? [] })),
   };
+}
+
+/**
+ * Última mudança no conteúdo do guia (editor, roadmap, checklist). Não usa
+ * games.updated_at porque o sync diário com a Steam também mexe nele.
+ */
+function contentDate(dates: (Date | null)[]): Date | null {
+  let out: Date | null = null;
+  for (const d of dates) if (d && (!out || d > out)) out = d;
+  return out;
 }
 
 export type GameListFilters = {

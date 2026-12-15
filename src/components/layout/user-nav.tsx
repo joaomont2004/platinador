@@ -27,13 +27,15 @@ export async function UserNav({
     );
   }
   return (
-    <span className="flex items-center gap-4">
+    <span className="flex items-center gap-3 sm:gap-4">
       {hasRole(user, "editor") && (
         <Link
           href={localePath(lang, "/editor")}
-          className="text-foreground font-medium hover:underline"
+          className="text-foreground font-medium whitespace-nowrap hover:underline"
         >
-          {dict.auth.editor}
+          {/* No celular o texto longo quebrava o topo em três linhas. */}
+          <span className="sm:hidden">Editor</span>
+          <span className="hidden sm:inline">{dict.auth.editor}</span>
         </Link>
       )}
       <Link
@@ -50,7 +52,7 @@ export async function UserNav({
             className="rounded"
           />
         )}
-        {user.name}
+        <span className="max-w-28 truncate sm:max-w-none">{user.name}</span>
       </Link>
     </span>
   );

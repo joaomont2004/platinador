@@ -64,6 +64,13 @@
       "when": 1797336382735,
       "tag": "0008_previous_kabuki",
       "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1797340995689,
+      "tag": "0009_icy_guardsmen",
+      "breakpoints": true
     }
   ]
 }

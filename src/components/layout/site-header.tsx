@@ -13,12 +13,12 @@ export function SiteHeader({ lang, dict }: { lang: Locale; dict: Dictionary }) {
       <div className="mx-auto flex h-14 max-w-7xl items-center justify-between px-4">
         <Link
           href={localePath(lang)}
-          className="flex items-center gap-2 text-lg font-semibold tracking-tight"
+          className="flex shrink-0 items-center gap-2 text-lg font-semibold tracking-tight"
         >
           <TrophyMark className="text-primary size-5" />
           {dict.site.name}
         </Link>
-        <nav className="text-muted-foreground flex items-center gap-4 text-sm">
+        <nav className="text-muted-foreground flex items-center gap-3 text-sm sm:gap-4">
           <Link
             href={localePath(other)}
             hrefLang={other === "pt" ? "pt-BR" : "en"}

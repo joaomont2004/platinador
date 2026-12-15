@@ -117,6 +117,10 @@ export const games = pgTable(
     playthroughs: integer("playthroughs"), // zeradas necessárias
     hasOnline: boolean("has_online").notNull().default(false),
     hasMissable: boolean("has_missable").notNull().default(false),
+    /** A dificuldade escolhida afeta conquistas? null = não informado. */
+    difficultyAffects: boolean("difficulty_affects"),
+    /** Dá para voltar e fazer o que faltou depois do final? null = não informado. */
+    freeRoam: boolean("free_roam"),
     summaryPt: text("summary_pt"),
     summaryEn: text("summary_en"),
     /** Conquistas novas (DLC/update) apareceram desde a última revisão. */

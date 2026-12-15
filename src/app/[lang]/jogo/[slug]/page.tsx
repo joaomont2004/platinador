@@ -119,7 +119,9 @@ export default async function GamePage({
               ),
               inLanguage: locale === "pt" ? "pt-BR" : "en",
               image: game.headerImageUrl ?? undefined,
-              dateModified: game.updatedAt.toISOString(),
+              dateModified: (
+                data.contentUpdatedAt ?? game.updatedAt
+              ).toISOString(),
               mainEntityOfPage: url,
               about: { "@type": "VideoGame", name: game.nameEn },
               publisher: { "@type": "Organization", name: dict.site.name },
@@ -163,6 +165,7 @@ export default async function GamePage({
           achievements.filter((a) => a.tags.includes("bugged")).length
         }
         rarest={rarestPercent(achievements)}
+        updatedAt={data.contentUpdatedAt}
         lang={locale}
         dict={dict}
       >

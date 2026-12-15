@@ -51,11 +51,7 @@ async function PublicProfile({
   const user = await getPublicUser(handle);
   if (!user) notFound();
   const library = await getLibrary(user.id);
-  const [platinums, badges] = await Promise.all([
-    getPlatinums(library, user.id),
-    getChallengeBadges(user.id),
-  ]);
-  const rt = rankingText(lang);
+  const platinums = await getPlatinums(library, user.id);
   return (
     <>
       <div className="flex items-center gap-4">
@@ -81,31 +77,45 @@ async function PublicProfile({
         labels={dict.plat.share}
       />
       <PlatinumShelf platinums={platinums} lang={lang} dict={dict} />
-      {badges.length > 0 && (
-        <section aria-labelledby="desafios" className="mt-8">
-          <h2 id="desafios" className="text-xl font-semibold">
-            {rt.badgesTitle}
-          </h2>
-          <ul className="mt-3 flex flex-wrap gap-2">
-            {badges.map((b) => (
-              <li
-                key={b.month}
-                className="border-primary/40 bg-card flex items-center gap-2 rounded-lg border px-3 py-2 text-sm"
-              >
-                <TrophyMark className="text-primary size-4" />
-                {rt.badge(
-                  rt.monthLabel(b.month),
-                  lang === "pt"
-                    ? (b.game.namePt ?? b.game.nameEn)
-                    : b.game.nameEn,
-                )}
-              </li>
-            ))}
-          </ul>
-        </section>
-      )}
+      <Suspense fallback={null}>
+        <ChallengeBadges userId={user.id} lang={lang} />
+      </Suspense>
       <h2 className="mt-8 text-xl font-semibold">{dict.profile.library}</h2>
       <LibraryList games={library.slice(0, 100)} lang={lang} dict={dict} />
     </>
+  );
+}
+
+/** Selos dos desafios do mês que a pessoa platinou dentro do prazo. */
+async function ChallengeBadges({
+  userId,
+  lang,
+}: {
+  userId: string;
+  lang: Locale;
+}) {
+  const badges = await getChallengeBadges(userId);
+  if (badges.length === 0) return null;
+  const rt = rankingText(lang);
+  return (
+    <section aria-labelledby="desafios" className="mt-8">
+      <h2 id="desafios" className="text-xl font-semibold">
+        {rt.badgesTitle}
+      </h2>
+      <ul className="mt-3 flex flex-wrap gap-2">
+        {badges.map((b) => (
+          <li
+            key={b.month}
+            className="border-primary/40 bg-card flex items-center gap-2 rounded-lg border px-3 py-2 text-sm"
+          >
+            <TrophyMark className="text-primary size-4" />
+            {rt.badge(
+              rt.monthLabel(b.month),
+              lang === "pt" ? (b.game.namePt ?? b.game.nameEn) : b.game.nameEn,
+            )}
+          </li>
+        ))}
+      </ul>
+    </section>
   );
 }

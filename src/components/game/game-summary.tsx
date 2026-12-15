@@ -80,7 +80,9 @@ export function GameSummary({
           width={460}
           height={215}
           fetchPriority="high"
-          className="aspect-[460/215] w-full rounded-lg object-cover sm:w-72"
+          // self-start: sem isso a linha flex estica a capa até a altura do
+          // texto ao lado e o object-cover corta a arte (ex.: "DAR" no DS3).
+          className="bg-muted aspect-[460/215] h-auto w-full shrink-0 self-start rounded-lg border object-cover sm:w-80"
         />
       )}
       <div className="min-w-0 flex-1">

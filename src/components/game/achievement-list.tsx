@@ -127,7 +127,7 @@ export function AchievementList({
                       height={32}
                       loading="lazy"
                       className={cn(
-                        "size-8 rounded",
+                        "bg-muted size-8 rounded object-cover",
                         a.hidden && !revealed.has(a.id) && "blur-sm",
                       )}
                     />
@@ -231,7 +231,7 @@ export function AchievementList({
                     height={48}
                     loading="lazy"
                     className={cn(
-                      "size-12 shrink-0 rounded",
+                      "bg-muted size-12 shrink-0 rounded object-cover",
                       secret && "blur-sm",
                     )}
                   />

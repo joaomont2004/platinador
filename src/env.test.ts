@@ -44,6 +44,25 @@ describe("parseServerEnv", () => {
     ).toBe("https://p-git-x.vercel.app");
   });
 
+  it("na produção da Vercel usa o domínio de produção, não o do branch", () => {
+    expect(
+      parseServerEnv({
+        ...valid,
+        VERCEL_ENV: "production",
+        VERCEL_BRANCH_URL: "p-git-main.vercel.app",
+        VERCEL_PROJECT_PRODUCTION_URL: "p.vercel.app",
+      }).APP_URL,
+    ).toBe("https://p.vercel.app");
+    expect(
+      parseServerEnv({
+        ...valid,
+        VERCEL_ENV: "preview",
+        VERCEL_BRANCH_URL: "p-git-x.vercel.app",
+        VERCEL_PROJECT_PRODUCTION_URL: "p.vercel.app",
+      }).APP_URL,
+    ).toBe("https://p-git-x.vercel.app");
+  });
+
   it("exige DATABASE_URL postgres", () => {
     expect(() =>
       parseServerEnv({ ...valid, DATABASE_URL: "mysql://x/y" }),

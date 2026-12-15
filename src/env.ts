@@ -38,6 +38,20 @@ export const serverEnvSchema = z.object({
 
 export type ServerEnv = z.infer<typeof serverEnvSchema>;
 
+/**
+ * Sem APP_URL explícito na Vercel: produção usa o domínio de produção do
+ * projeto (ex.: platinador.vercel.app); previews usam a URL fixa do branch.
+ * Antes a produção caía na URL do branch main, e o cookie de login ia para
+ * outro domínio.
+ */
+function vercelUrl(e: Record<string, string | undefined>): string | undefined {
+  const host =
+    e.VERCEL_ENV === "production"
+      ? e.VERCEL_PROJECT_PRODUCTION_URL || e.VERCEL_BRANCH_URL
+      : e.VERCEL_BRANCH_URL;
+  return host ? `https://${host}` : undefined;
+}
+
 export function parseServerEnv(
   source: Record<string, string | undefined>,
 ): ServerEnv {
@@ -45,10 +59,7 @@ export function parseServerEnv(
   const cleaned: Record<string, string | undefined> = Object.fromEntries(
     Object.entries(source).filter(([, v]) => v !== undefined && v !== ""),
   );
-  // Previews da Vercel: sem APP_URL explícito, usa a URL fixa do branch.
-  if (!cleaned.APP_URL && cleaned.VERCEL_BRANCH_URL) {
-    cleaned.APP_URL = `https://${cleaned.VERCEL_BRANCH_URL}`;
-  }
+  cleaned.APP_URL ??= vercelUrl(cleaned);
   const result = serverEnvSchema.safeParse(cleaned);
   if (!result.success) {
     const issues = result.error.issues
@@ -73,9 +84,6 @@ export function env(): ServerEnv {
  */
 export function appUrl(): string {
   const raw =
-    process.env.APP_URL ||
-    (process.env.VERCEL_BRANCH_URL
-      ? `https://${process.env.VERCEL_BRANCH_URL}`
-      : "http://localhost:3000");
+    process.env.APP_URL || vercelUrl(process.env) || "http://localhost:3000";
   return raw.replace(/\/+$/, "");
 }

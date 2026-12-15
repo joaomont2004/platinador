@@ -1,0 +1,29 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "platinador",
+  "main": "cloudflare/worker.ts",
+  "compatibility_date": "2026-12-01",
+  "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
+  "assets": {
+    "directory": ".open-next/assets",
+    "binding": "ASSETS",
+  },
+  "services": [{ "binding": "WORKER_SELF_REFERENCE", "service": "platinador" }],
+  // Cache do Next ("use cache", páginas). Falta o "id" (wrangler kv namespace create).
+  "kv_namespaces": [{ "binding": "NEXT_INC_CACHE_KV" }],
+  // Tags do revalidateTag (D1 criado em 15/12/2026).
+  "d1_databases": [
+    {
+      "binding": "NEXT_TAG_CACHE_D1",
+      "database_name": "platinador-tag-cache",
+      "database_id": "4a50f155-1c92-4ef8-84da-65f06d8b89d5",
+    },
+  ],
+  // Cron diário: 07:00 UTC = 04:00 em Brasília (igual ao vercel.json).
+  "triggers": { "crons": ["0 7 * * *"] },
+  "observability": { "enabled": true },
+  // Sem "vars": tudo vai com `wrangler secret put`, que sobrevive aos deploys
+  // (STEAM_API_KEY, DATABASE_URL, SESSION_SECRET, CRON_SECRET, APP_URL e,
+  // se houver, SENTRY_DSN). APP_URL fica como segredo para trocar entre o
+  // endereço workers.dev e platinador.com sem editar este arquivo.
+}

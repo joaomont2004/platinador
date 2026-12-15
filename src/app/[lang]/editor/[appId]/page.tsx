@@ -106,6 +106,14 @@ async function GameEditor({
         </p>
       )}
 
+      {game.needsReview && (
+        <p role="status" className="rounded-md bg-amber-500/15 p-3 text-sm">
+          A Steam ganhou conquistas novas neste jogo. Escreva as dicas que
+          faltam e clique em “Publicar” de novo para tirar o aviso de “precisa
+          revisão”.
+        </p>
+      )}
+
       {/* Status e qualidade */}
       <section className="rounded-lg border p-4">
         <h2 className="font-semibold">Status e checklist de qualidade</h2>

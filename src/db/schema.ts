@@ -381,3 +381,49 @@ export const communityGuides = pgTable(
   },
   (t) => [index("community_guides_app_idx").on(t.appId, t.rank)],
 );
+
+// ---------------------------------------------------------------------------
+// Pós-lançamento: sugestões de correção da comunidade (fila de moderação)
+
+export const suggestionStatus = pgEnum("suggestion_status", [
+  "open",
+  "accepted",
+  "rejected",
+]);
+
+export const suggestions = pgTable(
+  "suggestions",
+  {
+    id: serial("id").primaryKey(),
+    appId: integer("app_id")
+      .notNull()
+      .references(() => games.appId, { onDelete: "cascade" }),
+    /** Conquista citada (opcional); some se a conquista for apagada. */
+    achievementId: integer("achievement_id").references(() => achievements.id, {
+      onDelete: "set null",
+    }),
+    userId: uuid("user_id").references(() => users.id, {
+      onDelete: "set null",
+    }),
+    lang: text("lang").notNull(),
+    body: text("body").notNull(),
+    status: suggestionStatus("status").notNull().default("open"),
+    resolvedBy: uuid("resolved_by").references(() => users.id, {
+      onDelete: "set null",
+    }),
+    resolvedAt: timestamp("resolved_at", { withTimezone: true }),
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+  },
+  (t) => [
+    index("suggestions_status_idx").on(t.status, t.createdAt),
+    index("suggestions_app_idx").on(t.appId),
+    check(
+      "suggestions_body_len",
+      sql`char_length(${t.body}) between 10 and 2000`,
+    ),
+  ],
+);
+
+export type Suggestion = typeof suggestions.$inferSelect;

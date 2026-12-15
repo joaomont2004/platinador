@@ -4,7 +4,8 @@ import { Suspense } from "react";
 import { Button } from "@/components/ui/button";
 import { requireRole } from "@/lib/auth/dal";
 import { importGameAction } from "@/lib/editor/actions";
-import { listAllGames } from "@/lib/editor/queries";
+import { listAllGames, listOpenSuggestions } from "@/lib/editor/queries";
+import { resolveSuggestion } from "@/lib/suggestions/actions";
 import { steam } from "@/lib/steam";
 
 export const metadata: Metadata = {
@@ -37,8 +38,9 @@ async function Editor({
   const sp = await searchParams;
   const q = typeof sp.q === "string" ? sp.q.trim().slice(0, 80) : "";
   const msg = typeof sp.msg === "string" ? sp.msg : null;
-  const [list, results] = await Promise.all([
+  const [list, open, results] = await Promise.all([
     listAllGames(),
+    listOpenSuggestions(),
     q
       ? steam()
           .searchStore(q)
@@ -53,6 +55,52 @@ async function Editor({
           {msg}
         </p>
       )}
+      <section>
+        <h2 className="font-semibold">
+          Sugestões da comunidade ({open.length})
+        </h2>
+        {open.length === 0 ? (
+          <p className="text-muted-foreground mt-2 text-sm">
+            Nenhuma sugestão aberta.
+          </p>
+        ) : (
+          <ul className="mt-3 divide-y rounded-lg border">
+            {open.map((s) => (
+              <li key={s.id} className="space-y-2 p-3 text-sm">
+                <p className="text-muted-foreground">
+                  <Link
+                    href={`/pt/editor/${s.appId}`}
+                    className="text-foreground font-medium hover:underline"
+                  >
+                    {s.gameName}
+                  </Link>
+                  {s.achievementName && <> · {s.achievementName}</>} ·{" "}
+                  {s.lang.toUpperCase()} · {s.author ?? "conta apagada"} ·{" "}
+                  {s.createdAt.toLocaleDateString("pt-BR")}
+                </p>
+                <p className="whitespace-pre-wrap">{s.body}</p>
+                <div className="flex gap-2">
+                  <form action={resolveSuggestion}>
+                    <input type="hidden" name="id" value={s.id} />
+                    <input type="hidden" name="status" value="accepted" />
+                    <Button type="submit" size="sm">
+                      Aceitar (já corrigi)
+                    </Button>
+                  </form>
+                  <form action={resolveSuggestion}>
+                    <input type="hidden" name="id" value={s.id} />
+                    <input type="hidden" name="status" value="rejected" />
+                    <Button type="submit" size="sm" variant="outline">
+                      Recusar
+                    </Button>
+                  </form>
+                </div>
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
+
       <section className="grid gap-6 md:grid-cols-2">
         <form action={importGameAction} className="rounded-lg border p-4">
           <h2 className="font-semibold">Importar por appId</h2>

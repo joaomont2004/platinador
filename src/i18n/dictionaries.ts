@@ -82,6 +82,30 @@ const pt = {
       bugged: "Bugada",
     },
   },
+  buy: {
+    title: "Onde comprar a key",
+    note: "Links de afiliado: se você comprar por eles, o site ganha uma comissão sem custo extra para você.",
+  },
+  suggest: {
+    title: "Encontrou um erro? Sugira uma correção",
+    intro:
+      "Sua sugestão vai para a fila de revisão dos editores. Precisa estar logado com a Steam. Não use links.",
+    achievement: "Conquista (opcional)",
+    general: "Guia em geral",
+    body: "O que está errado e como deveria ser",
+    placeholder: "Ex.: o anel fica atrás da ilusão, não antes da ponte.",
+    send: "Enviar sugestão",
+    sending: "Enviando…",
+    ok: "Obrigado! Sua sugestão foi enviada para revisão.",
+    errors: {
+      login: "Entre com a Steam para enviar sugestões.",
+      invalid: "Escreva entre 10 e 2000 caracteres.",
+      links: "Tire os links do texto, por favor.",
+      rate: "Muitas sugestões em pouco tempo. Tente de novo mais tarde.",
+      failed: "Não foi possível enviar agora. Tente de novo.",
+    },
+    signIn: "Entrar",
+  },
   checklist: {
     title: "Checklist",
     progress: "{done} de {total} itens",
@@ -244,6 +268,31 @@ const en: Dictionary = {
       dlc: "DLC",
       bugged: "Bugged",
     },
+  },
+  buy: {
+    title: "Where to buy a key",
+    note: "Affiliate links: if you buy through them, the site earns a commission at no extra cost to you.",
+  },
+  suggest: {
+    title: "Spotted a mistake? Suggest a fix",
+    intro:
+      "Your suggestion goes to the editors' review queue. You need to be signed in with Steam. Please don't include links.",
+    achievement: "Achievement (optional)",
+    general: "Guide in general",
+    body: "What is wrong and how it should read",
+    placeholder:
+      "E.g. the ring is behind the illusory wall, not before the bridge.",
+    send: "Send suggestion",
+    sending: "Sending…",
+    ok: "Thanks! Your suggestion was sent for review.",
+    errors: {
+      login: "Sign in with Steam to send suggestions.",
+      invalid: "Write between 10 and 2000 characters.",
+      links: "Please remove the links from the text.",
+      rate: "Too many suggestions in a short time. Try again later.",
+      failed: "Could not send right now. Please try again.",
+    },
+    signIn: "Sign in",
   },
   checklist: {
     title: "Checklist",

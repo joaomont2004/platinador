@@ -5,7 +5,7 @@ import type { Locale } from "@/i18n/config";
  * para /contato enquanto não há e-mail) e "{contactLine}" a frase de contato.
  * Revisar com um profissional antes do lançamento; atualizar UPDATED_AT ao mudar.
  */
-export const LEGAL_UPDATED_AT = "2026-12-14";
+export const LEGAL_UPDATED_AT = "2026-12-15";
 
 export const legalDocs = ["privacidade", "termos", "sobre", "contato"] as const;
 export type LegalDoc = (typeof legalDocs)[number];
@@ -25,6 +25,7 @@ O Platinador ("nós") é um site de guias de conquistas para jogos da Steam. Est
 - **Ao entrar com a Steam:** seu SteamID64, nome de exibição e URL do avatar públicos. Nunca recebemos sua senha da Steam: o login acontece no site da Steam (OpenID).
 - **Progresso:** os itens que você marca nos checklists e as conquistas e jogos que a Steam informa como públicos no seu perfil.
 - **Dados técnicos:** endereço IP e informações do navegador, usados apenas para segurança (limite de tentativas) e registros de erro, mantidos por pouco tempo.
+- **Estatísticas de visita:** contagem anônima de páginas vistas e medições de velocidade (Vercel Web Analytics e Speed Insights), sem cookies e sem identificar você.
 
 Visitantes sem login não têm conta: o progresso dos checklists fica só no próprio navegador (armazenamento local).
 
@@ -148,6 +149,7 @@ Platinador ("we") is an achievement guide site for Steam games. This policy expl
 - **When you sign in with Steam:** your public SteamID64, display name and avatar URL. We never receive your Steam password: sign-in happens on Steam's site (OpenID).
 - **Progress:** checklist items you tick, plus the achievements and games Steam reports as public on your profile.
 - **Technical data:** IP address and browser information, used only for security (rate limiting) and error logs, kept briefly.
+- **Visit statistics:** anonymous page view counts and speed measurements (Vercel Web Analytics and Speed Insights), with no cookies and without identifying you.
 
 Visitors who don't sign in have no account: checklist progress stays in their own browser (local storage).
 

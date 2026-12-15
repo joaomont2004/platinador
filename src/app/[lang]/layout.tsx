@@ -1,3 +1,5 @@
+import { Analytics as VercelAnalytics } from "@vercel/analytics/next";
+import { SpeedInsights } from "@vercel/speed-insights/next";
 import type { Metadata, Viewport } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import { notFound } from "next/navigation";
@@ -66,6 +68,9 @@ export default async function RootLayout({
         <div className="flex-1">{children}</div>
         <SiteFooter lang={lang} dict={dict} />
         <Analytics />
+        {/* Sem cookies: só conta visitas e mede velocidade (ver privacidade). */}
+        <VercelAnalytics />
+        <SpeedInsights />
         <ConsentBanner
           t={dict.site.consent}
           policyHref={localePath(lang, "/privacidade")}

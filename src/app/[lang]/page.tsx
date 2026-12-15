@@ -1,13 +1,16 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { connection } from "next/server";
 import { Suspense } from "react";
 import { GameCard } from "@/components/game/game-card";
 import { WithSidebarAd } from "@/components/layout/with-sidebar-ad";
 import { LoginError } from "@/components/login-error";
-import { Button } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
+import { challengeFor, monthKey } from "@/content/challenges";
 import { hasLocale, type Locale } from "@/i18n/config";
 import { getDictionary, type Dictionary } from "@/i18n/dictionaries";
+import { rankingText } from "@/i18n/ranking";
 import { alternates, localePath } from "@/i18n/urls";
 import { getPublishedGames, pickFeatured } from "@/lib/games/queries";
 
@@ -49,10 +52,47 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
         />
         <Button type="submit">{dict.list.searchButton}</Button>
       </form>
+      <Suspense fallback={null}>
+        <ChallengeCard lang={lang} />
+      </Suspense>
       <Suspense>
         <Featured lang={lang} dict={dict} />
       </Suspense>
     </WithSidebarAd>
+  );
+}
+
+async function ChallengeCard({ lang }: { lang: Locale }) {
+  await connection(); // o mês do desafio muda na virada; não congelar no build
+  const t = rankingText(lang);
+  const month = monthKey(new Date());
+  const game = challengeFor(month, await getPublishedGames().catch(() => []));
+  if (!game) return null;
+  const name = lang === "pt" ? (game.namePt ?? game.nameEn) : game.nameEn;
+  return (
+    <section
+      aria-label={t.challenge}
+      className="mt-8 flex max-w-2xl flex-wrap items-center justify-between gap-3 rounded-lg border p-4"
+    >
+      <div>
+        <p className="font-semibold">{t.badge(t.monthLabel(month), name)}</p>
+        <p className="text-muted-foreground mt-1 text-sm">{t.homeCardText}</p>
+      </div>
+      <div className="flex gap-2">
+        <Link
+          href={localePath(lang, `/jogo/${game.slug}`)}
+          className={buttonVariants()}
+        >
+          {t.viewGuide}
+        </Link>
+        <Link
+          href={localePath(lang, "/ranking")}
+          className={buttonVariants({ variant: "outline" })}
+        >
+          {t.seeRanking}
+        </Link>
+      </div>
+    </section>
   );
 }
 

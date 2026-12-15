@@ -16,9 +16,11 @@ const geistSans = Geist({
   subsets: ["latin"],
 });
 
+// Só o editor usa a fonte mono: sem preload nas páginas públicas.
 const geistMono = Geist_Mono({
   variable: "--font-geist-mono",
   subsets: ["latin"],
+  preload: false,
 });
 
 export const viewport: Viewport = { themeColor: "#12100E" };

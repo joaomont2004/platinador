@@ -78,7 +78,7 @@ export function AdSlot({ slot, width, height, label, className }: AdSlotProps) {
       aria-label={label}
       style={{ width, height }}
       className={cn(
-        "bg-muted/40 text-muted-foreground relative flex shrink-0 items-center justify-center overflow-hidden rounded-md border border-dashed text-xs",
+        "bg-muted/40 text-muted-foreground relative flex max-w-full shrink-0 items-center justify-center overflow-hidden rounded-md border border-dashed text-xs",
         className,
       )}
     >

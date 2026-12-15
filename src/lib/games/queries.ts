@@ -11,6 +11,7 @@ import {
   max,
   ne,
   or,
+  sql,
 } from "drizzle-orm";
 import { cacheLife, cacheTag } from "next/cache";
 import { db } from "@/db";
@@ -143,6 +144,8 @@ const listColumns = {
   difficulty: games.difficulty,
   hours: games.hours,
   achievementCount: games.achievementCount,
+  genres: games.genres,
+  featuredAt: games.featuredAt,
   updatedAt: games.updatedAt,
 };
 
@@ -156,6 +159,45 @@ export async function getPublishedGames() {
     .from(games)
     .where(eq(games.status, "published"))
     .orderBy(desc(games.updatedAt));
+}
+
+/**
+ * Destaques da home: escolhidos no editor primeiro (mais recente antes),
+ * completados pelos publicados mais recentes.
+ */
+export function pickFeatured(list: GameListItem[], n = 6): GameListItem[] {
+  const chosen = list
+    .filter((g) => g.featuredAt)
+    .sort((a, b) => b.featuredAt!.getTime() - a.featuredAt!.getTime());
+  const rest = list.filter((g) => !g.featuredAt);
+  return [...chosen, ...rest].slice(0, n);
+}
+
+/**
+ * Conquistas com página própria (sitemap): uma linha por conquista de jogo
+ * publicado, com a dica de cada idioma e quantos itens do checklist ligam
+ * nela. Quem decide se vira página é hasAchievementPage.
+ */
+export async function getAchievementPageRows() {
+  "use cache";
+  cacheLife("hours");
+  cacheTag(PUBLISHED_TAG);
+  const rows = await db
+    .select({
+      id: achievements.id,
+      appId: achievements.appId,
+      apiName: achievements.apiName,
+      nameEn: achievements.nameEn,
+      tipPt: achievements.tipPt,
+      tipEn: achievements.tipEn,
+      updatedAt: achievements.updatedAt,
+      gameSlug: games.slug,
+      itemCount: sql<number>`(select count(*)::int from ${items} where ${items.achievementId} = ${achievements.id})`,
+    })
+    .from(achievements)
+    .innerJoin(games, eq(games.appId, achievements.appId))
+    .where(and(eq(games.status, "published"), isNull(achievements.removedAt)));
+  return rows;
 }
 
 export type GameListItem = Awaited<

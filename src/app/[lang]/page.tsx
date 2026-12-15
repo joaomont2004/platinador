@@ -9,7 +9,7 @@ import { Button } from "@/components/ui/button";
 import { hasLocale, type Locale } from "@/i18n/config";
 import { getDictionary, type Dictionary } from "@/i18n/dictionaries";
 import { alternates, localePath } from "@/i18n/urls";
-import { getPublishedGames } from "@/lib/games/queries";
+import { getPublishedGames, pickFeatured } from "@/lib/games/queries";
 
 export async function generateMetadata({
   params,
@@ -57,7 +57,7 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
 }
 
 async function Featured({ lang, dict }: { lang: Locale; dict: Dictionary }) {
-  const games = (await getPublishedGames().catch(() => [])).slice(0, 6);
+  const games = pickFeatured(await getPublishedGames().catch(() => []));
   if (games.length === 0) return null;
   return (
     <section aria-labelledby="destaques" className="mt-10">
@@ -73,8 +73,14 @@ async function Featured({ lang, dict }: { lang: Locale; dict: Dictionary }) {
         </Link>
       </div>
       <div className="mt-4 grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
-        {games.map((g) => (
-          <GameCard key={g.appId} game={g} lang={lang} dict={dict} />
+        {games.map((g, i) => (
+          <GameCard
+            key={g.appId}
+            game={g}
+            lang={lang}
+            dict={dict}
+            priority={i === 0}
+          />
         ))}
       </div>
     </section>

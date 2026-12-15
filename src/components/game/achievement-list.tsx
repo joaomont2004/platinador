@@ -16,6 +16,10 @@ export type AchievementItem = {
   iconUrl: string | null;
   globalPercent: number | null;
   tags: string[];
+  /** Página própria da conquista (só as que têm dica completa). */
+  pageHref?: string | null;
+  /** Chegou depois da importação (DLC/update). */
+  isNew?: boolean;
 };
 
 type Labels = {
@@ -30,6 +34,8 @@ type Labels = {
   nextEasiest: string;
   nextHint: string;
   sortCommon: string;
+  pageLink: string;
+  newBadge: string;
   tags: Record<string, string>;
 };
 
@@ -251,6 +257,11 @@ export function AchievementList({
                     <>
                       <p className="font-medium">
                         {a.name}
+                        {a.isNew && (
+                          <span className="ml-2 rounded bg-amber-500/15 px-1.5 py-0.5 text-xs font-normal text-amber-900 dark:text-amber-200">
+                            {labels.newBadge}
+                          </span>
+                        )}
                         {done && (
                           <span className="ml-2 rounded bg-emerald-500/15 px-1.5 py-0.5 text-xs font-normal text-emerald-800 dark:text-emerald-200">
                             ✓ {labels.unlocked}
@@ -261,6 +272,14 @@ export function AchievementList({
                         {a.description ?? labels.hidden}
                       </p>
                       {a.tip && <div className="mt-2 text-sm">{a.tip}</div>}
+                      {a.pageHref && (
+                        <a
+                          href={a.pageHref}
+                          className="text-primary mt-1 inline-block text-sm underline-offset-4 hover:underline"
+                        >
+                          {labels.pageLink} →
+                        </a>
+                      )}
                       {a.tags.length > 0 && (
                         <ul className="mt-2 flex flex-wrap gap-1.5">
                           {a.tags.map((t) => (

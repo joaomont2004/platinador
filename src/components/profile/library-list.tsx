@@ -3,8 +3,10 @@ import type { Locale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/dictionaries";
 import { localePath } from "@/i18n/urls";
 import type { LibraryEntry } from "@/lib/profile/queries";
+import { isPlatinum } from "@/lib/profile/stats";
+import { TrophyMark } from "@/components/layout/trophy-mark";
 
-const icon = (appId: number, hash: string) =>
+export const steamIcon = (appId: number, hash: string) =>
   `https://media.steampowered.com/steamcommunity/public/images/apps/${appId}/${hash}.jpg`;
 
 export function LibraryList({
@@ -33,7 +35,7 @@ export function LibraryList({
             {g.iconHash ? (
               // eslint-disable-next-line @next/next/no-img-element -- ícone da CDN da Steam
               <img
-                src={icon(g.appId, g.iconHash)}
+                src={steamIcon(g.appId, g.iconHash)}
                 alt=""
                 width={32}
                 height={32}
@@ -73,9 +75,16 @@ export function LibraryList({
                     style={{ width: `${pct}%` }}
                   />
                 </div>
-                <p className="text-muted-foreground mt-1 text-right text-xs tabular-nums">
-                  {g.unlocked}/{g.total} · {pct}%
-                </p>
+                {isPlatinum(g) ? (
+                  <p className="text-primary mt-1 flex items-center justify-end gap-1 text-xs font-medium">
+                    <TrophyMark className="size-3.5" />
+                    {dict.plat.shelf.badge}
+                  </p>
+                ) : (
+                  <p className="text-muted-foreground mt-1 text-right text-xs tabular-nums">
+                    {g.unlocked}/{g.total} · {pct}%
+                  </p>
+                )}
               </div>
             )}
           </li>

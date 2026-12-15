@@ -121,3 +121,21 @@ export function OgChip({
     </div>
   );
 }
+
+/**
+ * Baixa a imagem com tempo limite e embute como data URL: se a CDN da Steam
+ * falhar, a prévia sai sem capa em vez de quebrar.
+ */
+export async function inlineImage(url: string | null): Promise<string | null> {
+  if (!url) return null;
+  try {
+    const res = await fetch(url, { signal: AbortSignal.timeout(4000) });
+    if (!res.ok) return null;
+    const type = res.headers.get("content-type") ?? "image/jpeg";
+    if (!type.startsWith("image/")) return null;
+    const buf = Buffer.from(await res.arrayBuffer());
+    return `data:${type};base64,${buf.toString("base64")}`;
+  } catch {
+    return null;
+  }
+}

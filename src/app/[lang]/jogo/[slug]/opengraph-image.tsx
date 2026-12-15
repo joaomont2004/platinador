@@ -3,7 +3,7 @@ import { hasLocale } from "@/i18n/config";
 import { getDictionary } from "@/i18n/dictionaries";
 import { getGameWithAchievements } from "@/lib/games/queries";
 import { formatPercent, rarestPercent } from "@/lib/games/stats";
-import { OgChip, OgFrame, ogColors, ogSize } from "@/lib/og/frame";
+import { OgChip, OgFrame, inlineImage, ogColors, ogSize } from "@/lib/og/frame";
 
 export const size = ogSize;
 export const contentType = "image/png";
@@ -110,22 +110,4 @@ export default async function Image({
     </OgFrame>,
     size,
   );
-}
-
-/**
- * Baixa a capa com tempo limite e embute como data URL: se a CDN da Steam
- * falhar, a prévia sai sem capa em vez de quebrar.
- */
-async function inlineImage(url: string | null): Promise<string | null> {
-  if (!url) return null;
-  try {
-    const res = await fetch(url, { signal: AbortSignal.timeout(4000) });
-    if (!res.ok) return null;
-    const type = res.headers.get("content-type") ?? "image/jpeg";
-    if (!type.startsWith("image/")) return null;
-    const buf = Buffer.from(await res.arrayBuffer());
-    return `data:${type};base64,${buf.toString("base64")}`;
-  } catch {
-    return null;
-  }
 }

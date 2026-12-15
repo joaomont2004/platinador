@@ -198,6 +198,29 @@ const pt = {
     },
     rarest: "Mais rara",
     rarestHint: "dos jogadores da Steam têm a conquista mais rara deste jogo",
+    stats: {
+      platinums: "Platinas",
+      inProgress: "Em andamento",
+      avg: "Conclusão média",
+    },
+    shelf: {
+      title: "Platinas",
+      empty:
+        "Nenhuma platina ainda. Quando você fizer 100% de um jogo na Steam, ele aparece aqui.",
+      badge: "Platinado",
+      count: (n: number) => (n === 1 ? "1 conquista" : `${n} conquistas`),
+      coverage:
+        "Contamos os jogos com guia e os 30 mais jogados da biblioteca.",
+    },
+    progress: {
+      label: "{u} de {t} conquistas na Steam",
+      platinumTitle: "Platinado!",
+      platinumText: (name: string) =>
+        `Você tem todas as conquistas de ${name}.`,
+      shareText: (name: string) => `Platinei ${name} 🏆`,
+      sync: "Atualizar no perfil",
+    },
+    profileShare: (name: string) => `Perfil de ${name} no Platinador`,
   },
 };
 
@@ -402,6 +425,27 @@ const en: Dictionary = {
     },
     rarest: "Rarest",
     rarestHint: "of Steam players have this game's rarest achievement",
+    stats: {
+      platinums: "Platinums",
+      inProgress: "In progress",
+      avg: "Avg. completion",
+    },
+    shelf: {
+      title: "Platinums",
+      empty:
+        "No platinums yet. When you get 100% of a game on Steam, it shows up here.",
+      badge: "Platinum",
+      count: (n: number) => (n === 1 ? "1 achievement" : `${n} achievements`),
+      coverage: "We count games with a guide and your 30 most played games.",
+    },
+    progress: {
+      label: "{u} of {t} achievements on Steam",
+      platinumTitle: "Platinum!",
+      platinumText: (name: string) => `You have every achievement in ${name}.`,
+      shareText: (name: string) => `I platinumed ${name} 🏆`,
+      sync: "Refresh on your profile",
+    },
+    profileShare: (name: string) => `${name}'s profile on Platinador`,
   },
 };
 

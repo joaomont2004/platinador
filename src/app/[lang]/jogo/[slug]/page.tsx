@@ -23,7 +23,7 @@ import {
 } from "@/lib/games/queries";
 import { rarestPercent } from "@/lib/games/stats";
 import { JsonLd } from "@/lib/seo/json-ld";
-import { ShareButtons } from "@/components/share-buttons";
+import { GuideProgress } from "@/components/game/guide-progress";
 
 // Com Cache Components é preciso ao menos um param; sem banco (CI) usamos
 // um marcador que vira 404. Os demais jogos são gerados na 1ª visita e
@@ -166,11 +166,20 @@ export default async function GamePage({
         lang={locale}
         dict={dict}
       >
-        <ShareButtons
-          className="mt-4"
+        <GuideProgress
+          appId={game.appId}
+          achievementIds={achievements.map((a) => a.id)}
           path={localePath(locale, `/jogo/${game.slug}`)}
-          text={dict.game.guideTitle(name)}
-          labels={dict.plat.share}
+          profileHref={localePath(locale, "/perfil")}
+          labels={{
+            label: dict.plat.progress.label,
+            platinumTitle: dict.plat.progress.platinumTitle,
+            platinumText: dict.plat.progress.platinumText(name),
+            shareText: dict.plat.progress.shareText(name),
+            guideShareText: dict.game.guideTitle(name),
+            sync: dict.plat.progress.sync,
+            share: dict.plat.share,
+          }}
         />
       </GameSummary>
       <BuyLinks name={game.nameEn} dict={dict} />

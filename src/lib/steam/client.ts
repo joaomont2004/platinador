@@ -87,6 +87,9 @@ const appDetailsData = z.object({
   type: z.string().optional(),
   name: z.string(),
   header_image: z.string().optional(),
+  genres: z
+    .array(z.object({ id: z.coerce.string(), description: z.string() }))
+    .optional(),
   achievements: z.object({ total: z.number() }).optional(),
 });
 export type AppDetails = z.infer<typeof appDetailsData>;

@@ -8,6 +8,8 @@ import {
   userGames,
   users,
 } from "@/db/schema";
+import { announcePlatinums } from "@/lib/discord/announce";
+import { detectNewPlatinums } from "@/lib/discord/format";
 import { steam } from "@/lib/steam";
 import {
   PrivateProfileError,
@@ -137,6 +139,20 @@ export async function syncUserLibrary(userId: string): Promise<SyncResult> {
       }
     }
 
+    // Linhas antigas, para detectar platinas novas (anúncio no Discord)
+    const oldRows = new Map(
+      (
+        await db
+          .select({
+            appId: userGames.appId,
+            unlocked: userGames.unlocked,
+            total: userGames.total,
+          })
+          .from(userGames)
+          .where(eq(userGames.userId, userId))
+      ).map((r) => [r.appId, r]),
+    );
+
     if (owned.length) {
       await db
         .insert(userGames)
@@ -184,6 +200,26 @@ export async function syncUserLibrary(userId: string): Promise<SyncResult> {
       .update(users)
       .set({ steamProfilePrivate: false })
       .where(eq(users.id, userId));
+    const newRows = new Map(
+      owned.map((g) => {
+        const list = byApp.get(g.appId);
+        const old = oldRows.get(g.appId);
+        return [
+          g.appId,
+          list
+            ? {
+                unlocked: list.filter((a) => a.unlockedAt).length,
+                total: list.length,
+              }
+            : { unlocked: old?.unlocked ?? null, total: old?.total ?? null },
+        ] as const;
+      }),
+    );
+    const nameOf = new Map(owned.map((g) => [g.appId, g.name]));
+    await announcePlatinums(
+      userId,
+      detectNewPlatinums(oldRows, newRows).map((id) => nameOf.get(id) ?? ""),
+    );
     return {
       status: "ok",
       games: owned.length,

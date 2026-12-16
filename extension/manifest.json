@@ -1,0 +1,24 @@
+{
+  "manifest_version": 3,
+  "name": "Platinador — guias de platina",
+  "version": "0.1.0",
+  "description": "Mostra um link para o guia de platina do Platinador nas páginas de jogos da Steam.",
+  "icons": {
+    "192": "icons/icon-192.png",
+    "512": "icons/icon-512.png"
+  },
+  "host_permissions": ["https://platinador.vercel.app/*"],
+  "content_scripts": [
+    {
+      "matches": [
+        "https://store.steampowered.com/app/*",
+        "https://steamcommunity.com/stats/*/achievements*"
+      ],
+      "js": ["content.js"],
+      "run_at": "document_idle"
+    }
+  ],
+  "background": {
+    "service_worker": "background.js"
+  }
+}

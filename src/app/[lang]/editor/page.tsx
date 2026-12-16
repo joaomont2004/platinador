@@ -3,7 +3,7 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { Button } from "@/components/ui/button";
 import { requireRole } from "@/lib/auth/dal";
-import { importGameAction } from "@/lib/editor/actions";
+import { importGameAction, setFeatured } from "@/lib/editor/actions";
 import { listAllGames, listOpenSuggestions } from "@/lib/editor/queries";
 import { resolveSuggestion } from "@/lib/suggestions/actions";
 import { steam } from "@/lib/steam";
@@ -172,6 +172,7 @@ async function Editor({
               <th className="p-2">Status</th>
               <th className="p-2">Steam</th>
               <th className="p-2">Conquistas</th>
+              <th className="p-2">Home</th>
             </tr>
           </thead>
           <tbody>
@@ -193,6 +194,30 @@ async function Editor({
                 <td className="p-2">{g.status}</td>
                 <td className="p-2">{g.steamStatus}</td>
                 <td className="p-2 tabular-nums">{g.achievementCount}</td>
+                <td className="p-2">
+                  {g.status === "published" && (
+                    <form action={setFeatured}>
+                      <input type="hidden" name="appId" value={g.appId} />
+                      <input
+                        type="hidden"
+                        name="featured"
+                        value={g.featuredAt ? "0" : "1"}
+                      />
+                      <Button
+                        type="submit"
+                        size="sm"
+                        variant={g.featuredAt ? "default" : "outline"}
+                        title={
+                          g.featuredAt
+                            ? "Destacado na home (clique para tirar)"
+                            : "Mostrar nos destaques da home"
+                        }
+                      >
+                        {g.featuredAt ? "★ Destacado" : "☆ Destacar"}
+                      </Button>
+                    </form>
+                  )}
+                </td>
               </tr>
             ))}
           </tbody>

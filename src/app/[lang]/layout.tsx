@@ -1,3 +1,5 @@
+import { Analytics as VercelAnalytics } from "@vercel/analytics/next";
+import { SpeedInsights } from "@vercel/speed-insights/next";
 import type { Metadata, Viewport } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import { notFound } from "next/navigation";
@@ -6,6 +8,7 @@ import { ConsentBanner } from "@/components/consent-banner";
 import { SiteFooter } from "@/components/layout/site-footer";
 import { SiteHeader } from "@/components/layout/site-header";
 import { appUrl } from "@/env";
+import { googleVerification } from "@/lib/seo/verification";
 import { hasLocale, htmlLang, locales, ogLocale } from "@/i18n/config";
 import { getDictionary } from "@/i18n/dictionaries";
 import { localePath } from "@/i18n/urls";
@@ -16,9 +19,11 @@ const geistSans = Geist({
   subsets: ["latin"],
 });
 
+// Só o editor usa a fonte mono: sem preload nas páginas públicas.
 const geistMono = Geist_Mono({
   variable: "--font-geist-mono",
   subsets: ["latin"],
+  preload: false,
 });
 
 export const viewport: Viewport = { themeColor: "#12100E" };
@@ -37,6 +42,8 @@ export async function generateMetadata({
     metadataBase: new URL(appUrl()),
     title: { default: dict.site.title, template: `%s · ${dict.site.name}` },
     description: dict.site.description,
+    // Search Console: GOOGLE_SITE_VERIFICATION na Vercel (mudar exige novo deploy).
+    verification: { google: googleVerification().tokens },
     icons: { apple: "/icons/apple-touch-icon.png" },
     appleWebApp: { title: dict.site.name, statusBarStyle: "black-translucent" },
     openGraph: {
@@ -64,6 +71,9 @@ export default async function RootLayout({
         <div className="flex-1">{children}</div>
         <SiteFooter lang={lang} dict={dict} />
         <Analytics />
+        {/* Sem cookies: só conta visitas e mede velocidade (ver privacidade). */}
+        <VercelAnalytics />
+        <SpeedInsights />
         <ConsentBanner
           t={dict.site.consent}
           policyHref={localePath(lang, "/privacidade")}

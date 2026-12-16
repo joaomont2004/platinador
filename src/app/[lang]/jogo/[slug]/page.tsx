@@ -2,9 +2,11 @@ import { TrackOnMount } from "@/components/analytics";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { Suspense } from "react";
 import { AdSlot } from "@/components/ad-slot";
 import { publicConfig } from "@/lib/public-config";
 import { BuyLinks } from "@/components/game/buy-links";
+import { SteamDeal } from "@/components/game/steam-deal";
 import { AchievementList } from "@/components/game/achievement-list";
 import { Checklist } from "@/components/game/checklist";
 import { GameSummary } from "@/components/game/game-summary";
@@ -12,7 +14,6 @@ import { Roadmap } from "@/components/game/roadmap";
 import { SuggestForm } from "@/components/game/suggest-form";
 import { CommunityGuides, SourcesFooter } from "@/components/game/sources";
 import { WithSidebarAd } from "@/components/layout/with-sidebar-ad";
-import { Markdown } from "@/components/markdown";
 import { appUrl } from "@/env";
 import { hasLocale, locales, ogLocale, type Locale } from "@/i18n/config";
 import { getDictionary } from "@/i18n/dictionaries";
@@ -22,8 +23,17 @@ import {
   getPublishedGames,
 } from "@/lib/games/queries";
 import { rarestPercent } from "@/lib/games/stats";
+import { similarGames } from "@/lib/games/similar";
+import { GameCard } from "@/components/game/game-card";
 import { JsonLd } from "@/lib/seo/json-ld";
 import { GuideProgress } from "@/components/game/guide-progress";
+import {
+  achievementListProps,
+  checklistProps,
+  guideProgressProps,
+  roadmapProps,
+} from "@/components/game/guide-props";
+import { overlayTexts } from "@/i18n/overlay";
 
 // Com Cache Components é preciso ao menos um param; sem banco (CI) usamos
 // um marcador que vira 404. Os demais jogos são gerados na 1ª visita e
@@ -90,7 +100,6 @@ export default async function GamePage({
   const {
     game,
     achievements,
-    steps,
     items,
     communityGuides,
     sources,
@@ -99,7 +108,21 @@ export default async function GamePage({
   const dict = getDictionary(locale);
   const name = gameName(game, locale);
   const base = appUrl();
-  const url = `${base}${localePath(locale, `/jogo/${game.slug}`)}`;
+  const guidePath = localePath(locale, `/jogo/${game.slug}`);
+  const url = `${base}${guidePath}`;
+  const ctx = {
+    data,
+    locale,
+    dict,
+    name,
+    guidePath,
+    profileHref: localePath(locale, "/perfil"),
+  };
+  const similar = similarGames(
+    game,
+    await getPublishedGames().catch(() => []),
+    4,
+  );
 
   return (
     <WithSidebarAd adLabel={dict.site.ad}>
@@ -119,12 +142,27 @@ export default async function GamePage({
               ),
               inLanguage: locale === "pt" ? "pt-BR" : "en",
               image: game.headerImageUrl ?? undefined,
+              datePublished: game.createdAt.toISOString(),
               dateModified: (
                 data.contentUpdatedAt ?? game.updatedAt
               ).toISOString(),
               mainEntityOfPage: url,
-              about: { "@type": "VideoGame", name: game.nameEn },
-              publisher: { "@type": "Organization", name: dict.site.name },
+              about: {
+                "@type": "VideoGame",
+                name: game.nameEn,
+                gamePlatform: "PC",
+                url: `https://store.steampowered.com/app/${game.appId}/`,
+              },
+              author: {
+                "@type": "Organization",
+                name: dict.site.name,
+                url: `${base}${localePath(locale, "/sobre")}`,
+              },
+              publisher: {
+                "@type": "Organization",
+                name: dict.site.name,
+                url: base,
+              },
             },
             {
               "@type": "BreadcrumbList",
@@ -169,44 +207,21 @@ export default async function GamePage({
         lang={locale}
         dict={dict}
       >
-        <GuideProgress
-          appId={game.appId}
-          achievementIds={achievements.map((a) => a.id)}
-          path={localePath(locale, `/jogo/${game.slug}`)}
-          profileHref={localePath(locale, "/perfil")}
-          labels={{
-            label: dict.plat.progress.label,
-            platinumTitle: dict.plat.progress.platinumTitle,
-            platinumText: dict.plat.progress.platinumText(name),
-            shareText: dict.plat.progress.shareText(name),
-            guideShareText: dict.game.guideTitle(name),
-            sync: dict.plat.progress.sync,
-            share: dict.plat.share,
-          }}
-        />
+        <GuideProgress {...guideProgressProps(ctx)} />
       </GameSummary>
+      <Link
+        href={`${guidePath}/overlay`}
+        title={overlayTexts[locale].linkTitle}
+        className="text-muted-foreground mt-3 inline-block text-xs hover:underline"
+      >
+        {overlayTexts[locale].link}
+      </Link>
+      <Suspense fallback={null}>
+        <SteamDeal appId={game.appId} lang={locale} />
+      </Suspense>
       <BuyLinks name={game.nameEn} dict={dict} />
-      <Roadmap steps={steps} lang={locale} dict={dict} />
-      {items.length > 0 && (
-        <Checklist
-          appId={game.appId}
-          labels={dict.checklist}
-          items={items.map((it) => {
-            const ach = achievements.find((a) => a.id === it.achievementId);
-            return {
-              id: it.id,
-              name: locale === "pt" ? it.namePt : it.nameEn,
-              location: locale === "pt" ? it.locationPt : it.locationEn,
-              missable: it.missable,
-              group: ach
-                ? locale === "pt"
-                  ? (ach.namePt ?? ach.nameEn)
-                  : ach.nameEn
-                : null,
-            };
-          })}
-        />
-      )}
+      <Roadmap {...roadmapProps(ctx)} />
+      {items.length > 0 && <Checklist {...checklistProps(ctx)} />}
       {/* Anúncio entre seções só no mobile (no desktop fica a lateral). */}
       <div className="mt-10 flex justify-center lg:hidden">
         <AdSlot
@@ -220,42 +235,20 @@ export default async function GamePage({
         <h2 id="conquistas" className="mb-4 text-xl font-semibold">
           {dict.game.achievements} ({achievements.length})
         </h2>
-        <AchievementList
-          appId={game.appId}
-          labels={{
-            unlocked: dict.game.unlocked,
-            hideUnlocked: dict.game.hideUnlocked,
-            nextEasiest: dict.game.nextEasiest,
-            nextHint: dict.game.nextHint,
-            sortCommon: dict.game.sortCommon,
-            search: dict.game.search,
-            allTags: dict.game.allTags,
-            noResults: dict.game.noResults,
-            spoiler: dict.game.spoiler,
-            globalPercent: dict.game.globalPercent,
-            hidden: dict.game.hidden,
-            tags: dict.game.tags,
-          }}
-          items={achievements.map((a) => {
-            const tipText =
-              locale === "pt" ? (a.tipPt ?? a.tipEn) : (a.tipEn ?? a.tipPt);
-            return {
-              id: a.id,
-              name: locale === "pt" ? (a.namePt ?? a.nameEn) : a.nameEn,
-              description:
-                locale === "pt"
-                  ? (a.descriptionPt ?? a.descriptionEn)
-                  : a.descriptionEn,
-              tipText,
-              tip: tipText ? <Markdown>{tipText}</Markdown> : null,
-              hidden: a.hidden,
-              iconUrl: a.iconUrl,
-              globalPercent: a.globalPercent,
-              tags: a.tags,
-            };
-          })}
-        />
+        <AchievementList {...achievementListProps(ctx)} />
       </section>
+      {similar.length > 0 && (
+        <section aria-labelledby="parecidos" className="mt-10">
+          <h2 id="parecidos" className="mb-4 text-xl font-semibold">
+            {dict.seo.similarTitle}
+          </h2>
+          <div className="grid gap-4 sm:grid-cols-2">
+            {similar.map((g) => (
+              <GameCard key={g.appId} game={g} lang={locale} dict={dict} />
+            ))}
+          </div>
+        </section>
+      )}
       <CommunityGuides guides={communityGuides} dict={dict} />
       <SuggestForm
         appId={game.appId}

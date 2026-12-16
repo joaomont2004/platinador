@@ -186,6 +186,34 @@ const pt = {
     seeAll: "Ver todos os jogos",
     achievements: (n: number) => `${n} conquistas`,
   },
+  seo: {
+    achievementTitle: (ach: string, game: string) =>
+      `Conquista “${ach}” em ${game}: como conseguir`,
+    achievementHeading: (ach: string) => `Como conseguir “${ach}”`,
+    achievementFallbackDescription: (ach: string, game: string) =>
+      `Como desbloquear a conquista ${ach} em ${game}, com dica, checklist e roadmap de platina.`,
+    howTo: "Como conseguir",
+    checklistTitle: "O que você precisa marcar",
+    inSteps: "Onde ela entra no roadmap",
+    fullGuide: (game: string) => `Guia de platina completo de ${game}`,
+    openFullGuide: "Abrir o guia completo",
+    moreAchievements: (game: string) => `Outras conquistas de ${game}`,
+    tipLink: "Ver página da conquista",
+    similarTitle: "Jogos parecidos",
+    missableInStep: "Perdível nesta etapa",
+    missableInStepHint:
+      "Dá para perder estas conquistas aqui. Leia a dica de cada uma antes de avançar:",
+    lostTitle: "Sua platina caiu",
+    lostTextOne:
+      "A Steam adicionou 1 conquista nova (DLC ou atualização) e ela ainda falta para você.",
+    lostText:
+      "A Steam adicionou {n} conquistas novas (DLC ou atualização) e elas ainda faltam para você.",
+    lostSee: "Ver as que faltam",
+    lostProfileTitle: "Platinas que caíram",
+    lostProfileHint:
+      "Você tinha 100% nestes jogos, mas saíram conquistas novas na Steam.",
+    newBadge: "Nova",
+  },
   plat: {
     share: {
       label: "Compartilhar",
@@ -431,6 +459,34 @@ const en: Dictionary = {
     featured: "Featured guides",
     seeAll: "See all games",
     achievements: (n: number) => `${n} achievements`,
+  },
+  seo: {
+    achievementTitle: (ach: string, game: string) =>
+      `“${ach}” achievement in ${game}: how to unlock`,
+    achievementHeading: (ach: string) => `How to unlock “${ach}”`,
+    achievementFallbackDescription: (ach: string, game: string) =>
+      `How to unlock the ${ach} achievement in ${game}, with a tip, checklist and platinum roadmap.`,
+    howTo: "How to get it",
+    checklistTitle: "What you need to check off",
+    inSteps: "Where it fits in the roadmap",
+    fullGuide: (game: string) => `Full ${game} achievement guide`,
+    openFullGuide: "Open the full guide",
+    moreAchievements: (game: string) => `More ${game} achievements`,
+    tipLink: "Open achievement page",
+    similarTitle: "Similar games",
+    missableInStep: "Missable in this step",
+    missableInStepHint:
+      "You can miss these achievements here. Read each tip before moving on:",
+    lostTitle: "Your platinum dropped",
+    lostTextOne:
+      "Steam added 1 new achievement (DLC or update) that you don't have yet.",
+    lostText:
+      "Steam added {n} new achievements (DLC or update) that you don't have yet.",
+    lostSee: "See what's missing",
+    lostProfileTitle: "Platinums that dropped",
+    lostProfileHint:
+      "You had 100% in these games, but Steam added new achievements.",
+    newBadge: "New",
   },
   plat: {
     share: {

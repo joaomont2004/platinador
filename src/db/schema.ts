@@ -125,6 +125,13 @@ export const games = pgTable(
     summaryEn: text("summary_en"),
     /** Conquistas novas (DLC/update) apareceram desde a última revisão. */
     needsReview: boolean("needs_review").notNull().default(false),
+    /** Destacado na home pelo editor (mais recente primeiro); null = não. */
+    featuredAt: timestamp("featured_at", { withTimezone: true }),
+    /** IDs de gênero da loja Steam (ex.: "1" Ação, "3" RPG), p/ "parecidos". */
+    genres: text("genres")
+      .array()
+      .notNull()
+      .default(sql`'{}'::text[]`),
     lastSyncedAt: timestamp("last_synced_at", { withTimezone: true }),
     ...timestamps,
   },

@@ -23,6 +23,7 @@ export async function listAllGames() {
       steamStatus: games.steamStatus,
       needsReview: games.needsReview,
       achievementCount: games.achievementCount,
+      featuredAt: games.featuredAt,
       updatedAt: games.updatedAt,
     })
     .from(games)

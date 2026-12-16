@@ -1,15 +1,18 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { connection } from "next/server";
 import { Suspense } from "react";
 import { GameCard } from "@/components/game/game-card";
 import { WithSidebarAd } from "@/components/layout/with-sidebar-ad";
 import { LoginError } from "@/components/login-error";
-import { Button } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
+import { challengeFor, monthKey } from "@/content/challenges";
 import { hasLocale, type Locale } from "@/i18n/config";
 import { getDictionary, type Dictionary } from "@/i18n/dictionaries";
+import { rankingText } from "@/i18n/ranking";
 import { alternates, localePath } from "@/i18n/urls";
-import { getPublishedGames } from "@/lib/games/queries";
+import { getPublishedGames, pickFeatured } from "@/lib/games/queries";
 
 export async function generateMetadata({
   params,
@@ -49,6 +52,9 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
         />
         <Button type="submit">{dict.list.searchButton}</Button>
       </form>
+      <Suspense fallback={null}>
+        <ChallengeCard lang={lang} />
+      </Suspense>
       <Suspense>
         <Featured lang={lang} dict={dict} />
       </Suspense>
@@ -56,8 +62,42 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
   );
 }
 
+async function ChallengeCard({ lang }: { lang: Locale }) {
+  await connection(); // o mês do desafio muda na virada; não congelar no build
+  const t = rankingText(lang);
+  const month = monthKey(new Date());
+  const game = challengeFor(month, await getPublishedGames().catch(() => []));
+  if (!game) return null;
+  const name = lang === "pt" ? (game.namePt ?? game.nameEn) : game.nameEn;
+  return (
+    <section
+      aria-label={t.challenge}
+      className="mt-8 flex max-w-2xl flex-wrap items-center justify-between gap-3 rounded-lg border p-4"
+    >
+      <div>
+        <p className="font-semibold">{t.badge(t.monthLabel(month), name)}</p>
+        <p className="text-muted-foreground mt-1 text-sm">{t.homeCardText}</p>
+      </div>
+      <div className="flex gap-2">
+        <Link
+          href={localePath(lang, `/jogo/${game.slug}`)}
+          className={buttonVariants()}
+        >
+          {t.viewGuide}
+        </Link>
+        <Link
+          href={localePath(lang, "/ranking")}
+          className={buttonVariants({ variant: "outline" })}
+        >
+          {t.seeRanking}
+        </Link>
+      </div>
+    </section>
+  );
+}
+
 async function Featured({ lang, dict }: { lang: Locale; dict: Dictionary }) {
-  const games = (await getPublishedGames().catch(() => [])).slice(0, 6);
+  const games = pickFeatured(await getPublishedGames().catch(() => []));
   if (games.length === 0) return null;
   return (
     <section aria-labelledby="destaques" className="mt-10">
@@ -73,8 +113,14 @@ async function Featured({ lang, dict }: { lang: Locale; dict: Dictionary }) {
         </Link>
       </div>
       <div className="mt-4 grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
-        {games.map((g) => (
-          <GameCard key={g.appId} game={g} lang={lang} dict={dict} />
+        {games.map((g, i) => (
+          <GameCard
+            key={g.appId}
+            game={g}
+            lang={lang}
+            dict={dict}
+            priority={i === 0}
+          />
         ))}
       </div>
     </section>

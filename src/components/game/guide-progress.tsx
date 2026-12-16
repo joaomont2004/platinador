@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { TrophyMark } from "@/components/layout/trophy-mark";
 import { ShareButtons } from "@/components/share-buttons";
+import { lostPlatinum } from "@/lib/games/platinum-drop";
 import { loadProgress } from "./progress-store";
 
 /**
@@ -13,12 +14,15 @@ import { loadProgress } from "./progress-store";
 export function GuideProgress({
   appId,
   achievementIds,
+  newAchievementIds = [],
   path,
   profileHref,
   labels,
 }: {
   appId: number;
   achievementIds: number[];
+  /** Conquistas que chegaram depois da importação (DLC/update). */
+  newAchievementIds?: number[];
   path: string;
   profileHref: string;
   /** Só textos prontos: funções não passam para Client Components. */
@@ -30,21 +34,28 @@ export function GuideProgress({
     /** Texto ao compartilhar o guia sem platina. */
     guideShareText: string;
     sync: string;
+    lostTitle: string;
+    /** "{n}" vira a quantidade de conquistas novas que faltam. */
+    lostText: string;
+    lostTextOne: string;
+    lostSee: string;
     share: React.ComponentProps<typeof ShareButtons>["labels"];
   };
 }) {
   const [unlocked, setUnlocked] = useState<number | null>(null);
+  const [lost, setLost] = useState<number[]>([]);
   useEffect(() => {
     let cancelled = false;
     loadProgress(appId).then((d) => {
       if (cancelled || !d.loggedIn) return;
       const mine = new Set(d.unlocked);
       setUnlocked(achievementIds.filter((id) => mine.has(id)).length);
+      setLost(lostPlatinum(achievementIds, newAchievementIds, mine));
     });
     return () => {
       cancelled = true;
     };
-  }, [appId, achievementIds]);
+  }, [appId, achievementIds, newAchievementIds]);
 
   const share = (
     <ShareButtons
@@ -80,8 +91,29 @@ export function GuideProgress({
     );
   }
 
+  const lostCard = lost.length > 0 && (
+    <div className="mt-4 rounded-lg border border-amber-500/40 bg-amber-500/10 p-4">
+      <p className="flex items-center gap-2 font-semibold">
+        <TrophyMark className="size-5" />
+        {t.lostTitle}
+      </p>
+      <p className="mt-1 text-sm">
+        {lost.length === 1
+          ? t.lostTextOne
+          : t.lostText.replace("{n}", String(lost.length))}
+      </p>
+      <a
+        href={`#conquista-${lost[0]}`}
+        className="mt-2 inline-block text-sm underline-offset-4 hover:underline"
+      >
+        {t.lostSee}
+      </a>
+    </div>
+  );
+
   return (
     <>
+      {lostCard}
       <div className="mt-4 max-w-md">
         <div
           className="bg-muted h-2 overflow-hidden rounded-full"

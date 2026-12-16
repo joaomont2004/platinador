@@ -11,7 +11,15 @@ const affiliate = (v: string | undefined) => {
   return t && /^https:\/\/[^\s]+$/.test(t) && t.includes("{q}") ? t : null;
 };
 
+/** URL de apoio (Apoia.se, Catarse, Ko-fi...): só https://. */
+const support = (v: string | undefined) => {
+  const t = v?.trim();
+  return t && /^https:\/\/[^\s]+$/.test(t) ? t : null;
+};
+
 export const publicConfig = {
+  /** Link de apoio ao site; vazio = nada aparece. */
+  supportUrl: support(process.env.NEXT_PUBLIC_SUPPORT_URL),
   /** ca-pub-XXXXXXXXXXXXXXXX; vazio = anúncios desligados (só espaço reservado). */
   adsenseClient:
     adClient && /^ca-pub-\d{10,20}$/.test(adClient) ? adClient : null,

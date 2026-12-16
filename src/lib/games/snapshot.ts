@@ -24,6 +24,8 @@ export type GameSnapshot = {
   nameEn: string;
   namePt: string | null;
   headerImageUrl: string | null;
+  /** IDs de gênero da loja (vazio se a loja não respondeu). */
+  genres: string[];
   steamStatus: SteamStatus;
   achievements: AchievementSnapshot[];
 };
@@ -94,6 +96,7 @@ export async function fetchGameSnapshot(
     nameEn,
     namePt,
     headerImageUrl: storeEn?.header_image ?? null,
+    genres: (storeEn?.genres ?? []).map((g) => g.id),
     steamStatus,
     achievements,
   };

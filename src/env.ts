@@ -32,6 +32,20 @@ export const serverEnvSchema = z.object({
   // Fase 2: Upstash Redis (REST URL + token)
   REDIS_URL: z.url().optional(),
   REDIS_TOKEN: z.string().min(1).optional(),
+  // Bot de Discord (tudo desligado sem estas variáveis)
+  DISCORD_PUBLIC_KEY: z
+    .string()
+    .regex(/^[0-9a-fA-F]{64}$/, "DISCORD_PUBLIC_KEY deve ter 64 caracteres hex")
+    .optional(),
+  DISCORD_APP_ID: z.string().min(1).optional(),
+  DISCORD_BOT_TOKEN: z.string().min(1).optional(),
+  DISCORD_WEBHOOK_URL: z
+    .url()
+    .refine(
+      (u) => u.startsWith("https://discord.com/api/webhooks/"),
+      "DISCORD_WEBHOOK_URL deve começar com https://discord.com/api/webhooks/",
+    )
+    .optional(),
   // Fase 9
   SENTRY_DSN: z.url().optional(),
 });

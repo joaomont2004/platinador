@@ -2,11 +2,16 @@ import Link from "next/link";
 import { ConsentPreferencesButton } from "@/components/consent-banner";
 import type { Locale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/dictionaries";
+import { navText } from "@/i18n/nav";
+import { supportText } from "@/i18n/support";
 import { localePath } from "@/i18n/urls";
+import { publicConfig } from "@/lib/public-config";
 
 export function SiteFooter({ lang, dict }: { lang: Locale; dict: Dictionary }) {
   const l = dict.site.legal;
   const links = [
+    ["/ranking", navText[lang].ranking],
+    ["/ofertas", navText[lang].deals],
     ["/sobre", l.about],
     ["/contato", l.contact],
     ["/privacidade", l.privacy],
@@ -25,6 +30,16 @@ export function SiteFooter({ lang, dict }: { lang: Locale; dict: Dictionary }) {
               {label}
             </Link>
           ))}
+          {publicConfig.supportUrl ? (
+            <a
+              href={publicConfig.supportUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="hover:text-foreground underline-offset-4 hover:underline"
+            >
+              {supportText(lang).footer}
+            </a>
+          ) : null}
           <ConsentPreferencesButton label={l.cookies} />
         </nav>
         <p>{dict.site.footer}</p>

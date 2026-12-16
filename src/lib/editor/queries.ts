@@ -1,5 +1,5 @@
 import "server-only";
-import { asc, desc, eq } from "drizzle-orm";
+import { and, asc, desc, eq } from "drizzle-orm";
 import { db } from "@/db";
 import {
   achievements,
@@ -9,6 +9,7 @@ import {
   items,
   sources,
   steps,
+  suggestions,
   users,
 } from "@/db/schema";
 
@@ -84,4 +85,30 @@ export async function getEditorGame(appId: number) {
     history,
     sources: sourceRows,
   };
+}
+
+/** Sugestões abertas da comunidade (mais antigas primeiro). */
+export async function listOpenSuggestions(appId?: number) {
+  return db
+    .select({
+      id: suggestions.id,
+      appId: suggestions.appId,
+      gameName: games.nameEn,
+      achievementName: achievements.nameEn,
+      lang: suggestions.lang,
+      body: suggestions.body,
+      author: users.name,
+      createdAt: suggestions.createdAt,
+    })
+    .from(suggestions)
+    .innerJoin(games, eq(games.appId, suggestions.appId))
+    .leftJoin(achievements, eq(achievements.id, suggestions.achievementId))
+    .leftJoin(users, eq(users.id, suggestions.userId))
+    .where(
+      appId === undefined
+        ? eq(suggestions.status, "open")
+        : and(eq(suggestions.status, "open"), eq(suggestions.appId, appId)),
+    )
+    .orderBy(asc(suggestions.createdAt))
+    .limit(100);
 }

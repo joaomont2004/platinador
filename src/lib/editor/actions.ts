@@ -59,6 +59,11 @@ const int = (f: FormData, k: string, min: number, max: number) => {
   const n = Number(f.get(k));
   return Number.isInteger(n) && n >= min && n <= max ? n : null;
 };
+/** Select de três estados: "yes" | "no" | "" (não informado). */
+const tri = (f: FormData, k: string) => {
+  const v = f.get(k);
+  return v === "yes" ? true : v === "no" ? false : null;
+};
 const appIdOf = (f: FormData) => {
   const n = Number(f.get("appId"));
   if (!Number.isInteger(n) || n <= 0) throw new Error("appId inválido");
@@ -95,6 +100,8 @@ export async function saveSummary(form: FormData) {
     playthroughs: int(form, "playthroughs", 1, 50),
     hasOnline: form.get("hasOnline") === "on",
     hasMissable: form.get("hasMissable") === "on",
+    difficultyAffects: tri(form, "difficultyAffects"),
+    freeRoam: tri(form, "freeRoam"),
     summaryPt: str(form, "summaryPt"),
     summaryEn: str(form, "summaryEn"),
   };

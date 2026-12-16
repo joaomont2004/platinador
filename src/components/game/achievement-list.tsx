@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { cn } from "@/lib/utils";
+import { easiestLocked } from "@/lib/games/stats";
 import { loadProgress } from "./progress-store";
 
 export type AchievementItem = {
@@ -26,6 +27,9 @@ type Labels = {
   hidden: string;
   unlocked: string;
   hideUnlocked: string;
+  nextEasiest: string;
+  nextHint: string;
+  sortCommon: string;
   tags: Record<string, string>;
 };
 
@@ -46,10 +50,15 @@ export function AchievementList({
   // Desbloqueadas na Steam (último sync) aparecem marcadas.
   const [unlocked, setUnlocked] = useState<Set<number>>(new Set());
   const [hideUnlocked, setHideUnlocked] = useState(false);
+  const [loggedIn, setLoggedIn] = useState(false);
+  const [sortCommon, setSortCommon] = useState(false);
   useEffect(() => {
     let cancelled = false;
     loadProgress(appId).then((d) => {
-      if (!cancelled && d.loggedIn) setUnlocked(new Set(d.unlocked));
+      if (!cancelled && d.loggedIn) {
+        setLoggedIn(true);
+        setUnlocked(new Set(d.unlocked));
+      }
     });
     return () => {
       cancelled = true;
@@ -69,7 +78,12 @@ export function AchievementList({
 
   const visible = useMemo(() => {
     const q = normalize(query.trim());
-    return items.filter((i) => {
+    const list = sortCommon
+      ? [...items].sort(
+          (a, b) => (b.globalPercent ?? -1) - (a.globalPercent ?? -1),
+        )
+      : items;
+    return list.filter((i) => {
       if (tag && !i.tags.includes(tag)) return false;
       if (hideUnlocked && unlocked.has(i.id)) return false;
       if (!q) return true;
@@ -80,10 +94,60 @@ export function AchievementList({
           : `${i.name} ${i.description ?? ""} ${i.tipText ?? ""}`;
       return normalize(text).includes(q);
     });
-  }, [items, query, tag, revealed, hideUnlocked, unlocked]);
+  }, [items, query, tag, revealed, hideUnlocked, unlocked, sortCommon]);
+
+  const next = useMemo(
+    () =>
+      loggedIn && unlocked.size < items.length
+        ? easiestLocked(items, unlocked, 3)
+        : [],
+    [loggedIn, items, unlocked],
+  );
 
   return (
     <div>
+      {next.length > 0 && (
+        <div className="bg-card mb-4 rounded-lg border p-4">
+          <p className="font-semibold">{labels.nextEasiest}</p>
+          <p className="text-muted-foreground text-xs">{labels.nextHint}</p>
+          <ol className="mt-3 space-y-2">
+            {next.map((a) => (
+              <li key={a.id}>
+                <a
+                  href={`#conquista-${a.id}`}
+                  onClick={() => setRevealed((r) => new Set(r).add(a.id))}
+                  className="hover:bg-muted flex items-center gap-3 rounded-md p-1 text-sm"
+                >
+                  {a.iconUrl ? (
+                    // eslint-disable-next-line @next/next/no-img-element -- ícone da CDN da Steam
+                    <img
+                      src={a.iconUrl}
+                      alt=""
+                      width={32}
+                      height={32}
+                      loading="lazy"
+                      className={cn(
+                        "bg-muted size-8 rounded object-cover",
+                        a.hidden && !revealed.has(a.id) && "blur-sm",
+                      )}
+                    />
+                  ) : (
+                    <span className="bg-muted size-8 rounded" />
+                  )}
+                  <span className="min-w-0 flex-1 truncate">
+                    {a.hidden && !revealed.has(a.id) ? labels.spoiler : a.name}
+                  </span>
+                  {a.globalPercent !== null && (
+                    <span className="text-muted-foreground tabular-nums">
+                      {a.globalPercent.toFixed(1)}%
+                    </span>
+                  )}
+                </a>
+              </li>
+            ))}
+          </ol>
+        </div>
+      )}
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
         <label className="sr-only" htmlFor="achievement-search">
           {labels.search}
@@ -118,17 +182,28 @@ export function AchievementList({
         )}
       </div>
 
-      {unlocked.size > 0 && (
-        <label className="mt-3 flex items-center gap-2 text-sm">
+      <div className="mt-3 flex flex-wrap gap-x-5 gap-y-2 text-sm">
+        <label className="flex items-center gap-2">
           <input
             type="checkbox"
-            checked={hideUnlocked}
-            onChange={(e) => setHideUnlocked(e.target.checked)}
+            checked={sortCommon}
+            onChange={(e) => setSortCommon(e.target.checked)}
             className="size-4"
           />
-          {labels.hideUnlocked} ({unlocked.size}/{items.length})
+          {labels.sortCommon}
         </label>
-      )}
+        {unlocked.size > 0 && (
+          <label className="flex items-center gap-2">
+            <input
+              type="checkbox"
+              checked={hideUnlocked}
+              onChange={(e) => setHideUnlocked(e.target.checked)}
+              className="size-4"
+            />
+            {labels.hideUnlocked} ({unlocked.size}/{items.length})
+          </label>
+        )}
+      </div>
 
       {visible.length === 0 ? (
         <p className="text-muted-foreground mt-6 text-sm">{labels.noResults}</p>
@@ -141,7 +216,11 @@ export function AchievementList({
             return (
               <li
                 key={a.id}
-                className={cn("flex gap-3 p-3", done && "bg-emerald-500/5")}
+                id={`conquista-${a.id}`}
+                className={cn(
+                  "flex scroll-mt-4 gap-3 p-3",
+                  done && "bg-emerald-500/5",
+                )}
               >
                 {a.iconUrl ? (
                   // eslint-disable-next-line @next/next/no-img-element -- ícone da CDN da Steam
@@ -152,7 +231,7 @@ export function AchievementList({
                     height={48}
                     loading="lazy"
                     className={cn(
-                      "size-12 shrink-0 rounded",
+                      "bg-muted size-12 shrink-0 rounded object-cover",
                       secret && "blur-sm",
                     )}
                   />

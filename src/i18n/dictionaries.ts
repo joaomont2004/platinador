@@ -40,6 +40,7 @@ const pt = {
     signOut: "Sair",
     signOutAll: "Sair de todas as sessões",
     account: "Minha conta",
+    editor: "Painel de editor",
     loading: "Carregando…",
   },
   game: {
@@ -71,6 +72,9 @@ const pt = {
     notRated: "não avaliado",
     unlocked: "Desbloqueada",
     hideUnlocked: "Esconder já desbloqueadas",
+    nextEasiest: "Próximas mais fáceis",
+    nextHint: "As que mais jogadores têm, entre as que faltam para você.",
+    sortCommon: "Mais comuns primeiro",
     tags: {
       missable: "Perdível",
       online: "Online",
@@ -81,6 +85,30 @@ const pt = {
       dlc: "DLC",
       bugged: "Bugada",
     },
+  },
+  buy: {
+    title: "Onde comprar a key",
+    note: "Links de afiliado: se você comprar por eles, o site ganha uma comissão sem custo extra para você.",
+  },
+  suggest: {
+    title: "Encontrou um erro? Sugira uma correção",
+    intro:
+      "Sua sugestão vai para a fila de revisão dos editores. Precisa estar logado com a Steam. Não use links.",
+    achievement: "Conquista (opcional)",
+    general: "Guia em geral",
+    body: "O que está errado e como deveria ser",
+    placeholder: "Ex.: o anel fica atrás da ilusão, não antes da ponte.",
+    send: "Enviar sugestão",
+    sending: "Enviando…",
+    ok: "Obrigado! Sua sugestão foi enviada para revisão.",
+    errors: {
+      login: "Entre com a Steam para enviar sugestões.",
+      invalid: "Escreva entre 10 e 2000 caracteres.",
+      links: "Tire os links do texto, por favor.",
+      rate: "Muitas sugestões em pouco tempo. Tente de novo mais tarde.",
+      failed: "Não foi possível enviar agora. Tente de novo.",
+    },
+    signIn: "Entrar",
   },
   checklist: {
     title: "Checklist",
@@ -158,6 +186,61 @@ const pt = {
     seeAll: "Ver todos os jogos",
     achievements: (n: number) => `${n} conquistas`,
   },
+  plat: {
+    share: {
+      label: "Compartilhar",
+      whatsapp: "WhatsApp",
+      copy: "Copiar link",
+      copied: "Link copiado!",
+      more: "Mais opções",
+    },
+    og: {
+      tagline: "Guias de platina da Steam com o seu progresso real",
+      guide: "Guia de platina",
+      rarest: "Mais rara",
+    },
+    rarest: "Mais rara",
+    rarestHint: "dos jogadores da Steam têm a conquista mais rara deste jogo",
+    facts: {
+      difficultyNo: "Dificuldade não afeta conquistas",
+      difficultyYes: "Há conquistas de dificuldade",
+      freeRoamYes: "Dá para voltar depois do final",
+      freeRoamNo: "Não dá para voltar depois do final: faça tudo antes",
+      updated: (d: string) => `Guia atualizado em ${d}`,
+    },
+    stats: {
+      platinums: "Platinas",
+      inProgress: "Em andamento",
+      avg: "Conclusão média",
+    },
+    shelf: {
+      title: "Platinas",
+      empty:
+        "Nenhuma platina ainda. Quando você fizer 100% de um jogo na Steam, ele aparece aqui.",
+      badge: "Platinado",
+      count: (n: number) => (n === 1 ? "1 conquista" : `${n} conquistas`),
+      coverage:
+        "Contamos os jogos com guia e os 30 mais jogados da biblioteca.",
+    },
+    progress: {
+      label: "{u} de {t} conquistas na Steam",
+      platinumTitle: "Platinado!",
+      platinumText: (name: string) =>
+        `Você tem todas as conquistas de ${name}.`,
+      shareText: (name: string) => `Platinei ${name} 🏆`,
+      sync: "Atualizar no perfil",
+    },
+    profileShare: (name: string) => `Perfil de ${name} no Platinador`,
+    next: {
+      title: "O que platinar a seguir",
+      hint: "Jogos da sua biblioteca que estão mais perto da platina, pelas horas estimadas do guia.",
+      left: (n: number) =>
+        n === 1 ? "falta 1 conquista" : `faltam ${n} conquistas`,
+      hoursLeft: (h: number) => `~${h} h restantes`,
+      noGuide: "Sem guia ainda",
+      openGuide: "Abrir guia",
+    },
+  },
 };
 
 export type Dictionary = typeof pt;
@@ -202,6 +285,7 @@ const en: Dictionary = {
     signOut: "Sign out",
     signOutAll: "Sign out of all sessions",
     account: "My account",
+    editor: "Editor panel",
     loading: "Loading…",
   },
   game: {
@@ -234,6 +318,9 @@ const en: Dictionary = {
     notRated: "not rated",
     unlocked: "Unlocked",
     hideUnlocked: "Hide unlocked",
+    nextEasiest: "Easiest next",
+    nextHint: "The ones most players have, among those you're missing.",
+    sortCommon: "Most common first",
     tags: {
       missable: "Missable",
       online: "Online",
@@ -244,6 +331,31 @@ const en: Dictionary = {
       dlc: "DLC",
       bugged: "Bugged",
     },
+  },
+  buy: {
+    title: "Where to buy a key",
+    note: "Affiliate links: if you buy through them, the site earns a commission at no extra cost to you.",
+  },
+  suggest: {
+    title: "Spotted a mistake? Suggest a fix",
+    intro:
+      "Your suggestion goes to the editors' review queue. You need to be signed in with Steam. Please don't include links.",
+    achievement: "Achievement (optional)",
+    general: "Guide in general",
+    body: "What is wrong and how it should read",
+    placeholder:
+      "E.g. the ring is behind the illusory wall, not before the bridge.",
+    send: "Send suggestion",
+    sending: "Sending…",
+    ok: "Thanks! Your suggestion was sent for review.",
+    errors: {
+      login: "Sign in with Steam to send suggestions.",
+      invalid: "Write between 10 and 2000 characters.",
+      links: "Please remove the links from the text.",
+      rate: "Too many suggestions in a short time. Try again later.",
+      failed: "Could not send right now. Please try again.",
+    },
+    signIn: "Sign in",
   },
   checklist: {
     title: "Checklist",
@@ -319,6 +431,59 @@ const en: Dictionary = {
     featured: "Featured guides",
     seeAll: "See all games",
     achievements: (n: number) => `${n} achievements`,
+  },
+  plat: {
+    share: {
+      label: "Share",
+      whatsapp: "WhatsApp",
+      copy: "Copy link",
+      copied: "Link copied!",
+      more: "More options",
+    },
+    og: {
+      tagline: "Steam platinum guides with your real progress",
+      guide: "Platinum guide",
+      rarest: "Rarest",
+    },
+    rarest: "Rarest",
+    rarestHint: "of Steam players have this game's rarest achievement",
+    facts: {
+      difficultyNo: "Difficulty doesn't affect achievements",
+      difficultyYes: "Has difficulty achievements",
+      freeRoamYes: "You can go back after the ending",
+      freeRoamNo: "No going back after the ending: do everything first",
+      updated: (d: string) => `Guide updated on ${d}`,
+    },
+    stats: {
+      platinums: "Platinums",
+      inProgress: "In progress",
+      avg: "Avg. completion",
+    },
+    shelf: {
+      title: "Platinums",
+      empty:
+        "No platinums yet. When you get 100% of a game on Steam, it shows up here.",
+      badge: "Platinum",
+      count: (n: number) => (n === 1 ? "1 achievement" : `${n} achievements`),
+      coverage: "We count games with a guide and your 30 most played games.",
+    },
+    progress: {
+      label: "{u} of {t} achievements on Steam",
+      platinumTitle: "Platinum!",
+      platinumText: (name: string) => `You have every achievement in ${name}.`,
+      shareText: (name: string) => `I platinumed ${name} 🏆`,
+      sync: "Refresh on your profile",
+    },
+    profileShare: (name: string) => `${name}'s profile on Platinador`,
+    next: {
+      title: "What to platinum next",
+      hint: "Games in your library closest to platinum, by the guide's time estimate.",
+      left: (n: number) =>
+        n === 1 ? "1 achievement left" : `${n} achievements left`,
+      hoursLeft: (h: number) => `~${h} h left`,
+      noGuide: "No guide yet",
+      openGuide: "Open guide",
+    },
   },
 };
 

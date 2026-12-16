@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import { notFound } from "next/navigation";
 import { Analytics } from "@/components/analytics";
@@ -21,6 +21,8 @@ const geistMono = Geist_Mono({
   subsets: ["latin"],
 });
 
+export const viewport: Viewport = { themeColor: "#12100E" };
+
 export function generateStaticParams() {
   return locales.map((lang) => ({ lang }));
 }
@@ -35,6 +37,8 @@ export async function generateMetadata({
     metadataBase: new URL(appUrl()),
     title: { default: dict.site.title, template: `%s · ${dict.site.name}` },
     description: dict.site.description,
+    icons: { apple: "/icons/apple-touch-icon.png" },
+    appleWebApp: { title: dict.site.name, statusBarStyle: "black-translucent" },
     openGraph: {
       siteName: dict.site.name,
       locale: ogLocale[lang],
@@ -53,7 +57,7 @@ export default async function RootLayout({
   return (
     <html
       lang={htmlLang[lang]}
-      className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
+      className={`dark ${geistSans.variable} ${geistMono.variable} h-full antialiased`}
     >
       <body className="flex min-h-full flex-col">
         <SiteHeader lang={lang} dict={dict} />

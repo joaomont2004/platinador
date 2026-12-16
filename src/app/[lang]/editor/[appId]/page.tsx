@@ -106,6 +106,14 @@ async function GameEditor({
         </p>
       )}
 
+      {game.needsReview && (
+        <p role="status" className="rounded-md bg-amber-500/15 p-3 text-sm">
+          A Steam ganhou conquistas novas neste jogo. Escreva as dicas que
+          faltam e clique em “Publicar” de novo para tirar o aviso de “precisa
+          revisão”.
+        </p>
+      )}
+
       {/* Status e qualidade */}
       <section className="rounded-lg border p-4">
         <h2 className="font-semibold">Status e checklist de qualidade</h2>
@@ -197,6 +205,30 @@ async function GameEditor({
                 className="size-4"
               />{" "}
               Perdíveis
+            </label>
+            <label className="flex flex-col gap-1">
+              Dificuldade afeta conquistas?
+              <select
+                name="difficultyAffects"
+                defaultValue={triValue(game.difficultyAffects)}
+                className={`${input} w-40`}
+              >
+                <option value="">Não informado</option>
+                <option value="yes">Sim</option>
+                <option value="no">Não</option>
+              </select>
+            </label>
+            <label className="flex flex-col gap-1">
+              Dá para voltar depois do final?
+              <select
+                name="freeRoam"
+                defaultValue={triValue(game.freeRoam)}
+                className={`${input} w-40`}
+              >
+                <option value="">Não informado</option>
+                <option value="yes">Sim</option>
+                <option value="no">Não</option>
+              </select>
             </label>
           </div>
           <div className="grid gap-3 md:grid-cols-2">
@@ -471,3 +503,5 @@ async function GameEditor({
     </div>
   );
 }
+
+const triValue = (v: boolean | null) => (v === null ? "" : v ? "yes" : "no");

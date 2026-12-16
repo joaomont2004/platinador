@@ -8,6 +8,7 @@ import { ConsentBanner } from "@/components/consent-banner";
 import { SiteFooter } from "@/components/layout/site-footer";
 import { SiteHeader } from "@/components/layout/site-header";
 import { appUrl } from "@/env";
+import { googleVerification } from "@/lib/seo/verification";
 import { hasLocale, htmlLang, locales, ogLocale } from "@/i18n/config";
 import { getDictionary } from "@/i18n/dictionaries";
 import { localePath } from "@/i18n/urls";
@@ -41,6 +42,8 @@ export async function generateMetadata({
     metadataBase: new URL(appUrl()),
     title: { default: dict.site.title, template: `%s · ${dict.site.name}` },
     description: dict.site.description,
+    // Search Console: GOOGLE_SITE_VERIFICATION na Vercel (mudar exige novo deploy).
+    verification: { google: googleVerification().tokens },
     icons: { apple: "/icons/apple-touch-icon.png" },
     appleWebApp: { title: dict.site.name, statusBarStyle: "black-translucent" },
     openGraph: {

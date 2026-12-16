@@ -22,8 +22,11 @@
   // Cron diário: 07:00 UTC = 04:00 em Brasília (igual ao vercel.json).
   "triggers": { "crons": ["0 7 * * *"] },
   "observability": { "enabled": true },
-  // Sem "vars": tudo vai com `wrangler secret put`, que sobrevive aos deploys
-  // (STEAM_API_KEY, DATABASE_URL, SESSION_SECRET, CRON_SECRET, APP_URL e,
-  // se houver, SENTRY_DSN). APP_URL fica como segredo para trocar entre o
-  // endereço workers.dev e platinador.com sem editar este arquivo.
+  // Endereço público do site: ÚNICO lugar para trocar o domínio fora da Vercel.
+  // Vale para o Worker, o build (links canônicos, sitemap), o login Steam, o
+  // cron, o bot do Discord e a extensão (npm run ext:build). Depois de mudar,
+  // rode cf:build + cf:deploy. Não cadastre APP_URL como segredo.
+  "vars": { "APP_URL": "https://platinador.com.br" },
+  // Segredos (wrangler secret put): STEAM_API_KEY, DATABASE_URL,
+  // SESSION_SECRET, CRON_SECRET e, se houver, SENTRY_DSN, DISCORD_*.
 }

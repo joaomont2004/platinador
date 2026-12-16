@@ -15,7 +15,8 @@ const worker = {
   fetch: handler.fetch,
 
   async scheduled(_controller: unknown, env: Env, ctx: Ctx) {
-    const base = env.APP_URL ?? "https://platinador.com";
+    // APP_URL vem de "vars" no wrangler.jsonc.
+    const base = env.APP_URL ?? "http://localhost";
     const request = new Request(`${base}/api/cron/sync-games`, {
       headers: { authorization: `Bearer ${env.CRON_SECRET ?? ""}` },
     });

@@ -18,9 +18,10 @@
     "steam:import": "tsx --conditions=react-server scripts/import-game.ts",
     "steam:sync": "tsx --conditions=react-server scripts/sync-user.ts",
     "e2e": "playwright test",
-    "cf:build": "opennextjs-cloudflare build",
-    "cf:preview": "opennextjs-cloudflare build && opennextjs-cloudflare preview",
-    "cf:deploy": "opennextjs-cloudflare deploy"
+    "cf:build": "node scripts/cf-build.mjs",
+    "cf:preview": "node scripts/cf-build.mjs && opennextjs-cloudflare preview",
+    "cf:deploy": "opennextjs-cloudflare deploy",
+    "ext:build": "node scripts/extension-build.mjs"
   },
   "dependencies": {
     "@base-ui/react": "^1.9.0",

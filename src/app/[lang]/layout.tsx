@@ -26,6 +26,10 @@ const geistMono = Geist_Mono({
   preload: false,
 });
 
+// Vercel Analytics/Speed Insights só existem na Vercel (na Cloudflare o
+// script /_vercel/insights daria 404). VERCEL=1 vem do build da Vercel.
+const onVercel = Boolean(process.env.VERCEL);
+
 export const viewport: Viewport = { themeColor: "#12100E" };
 
 export function generateStaticParams() {
@@ -72,8 +76,8 @@ export default async function RootLayout({
         <SiteFooter lang={lang} dict={dict} />
         <Analytics />
         {/* Sem cookies: só conta visitas e mede velocidade (ver privacidade). */}
-        <VercelAnalytics />
-        <SpeedInsights />
+        {onVercel && <VercelAnalytics />}
+        {onVercel && <SpeedInsights />}
         <ConsentBanner
           t={dict.site.consent}
           policyHref={localePath(lang, "/privacidade")}

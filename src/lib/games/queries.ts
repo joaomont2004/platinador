@@ -145,6 +145,7 @@ const listColumns = {
   hours: games.hours,
   achievementCount: games.achievementCount,
   genres: games.genres,
+  hasMissable: games.hasMissable,
   featuredAt: games.featuredAt,
   updatedAt: games.updatedAt,
 };

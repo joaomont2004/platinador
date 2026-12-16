@@ -5,6 +5,7 @@ import {
   achievementSlugs,
   hasAchievementPage,
 } from "@/lib/games/achievement-pages";
+import { lists } from "@/content/lists";
 import { getAchievementPageRows, getPublishedGames } from "@/lib/games/queries";
 
 const hreflang = (l: string) => (l === "pt" ? "pt-BR" : l);
@@ -64,6 +65,8 @@ export async function sitemapEntries(id: string): Promise<SitemapEntry[]> {
     entry(""),
     entry("/jogos"),
     entry("/ofertas"),
+    entry("/listas"),
+    ...lists.map((l) => entry(`/listas/${l.slug}`)),
     ...["/sobre", "/contato", "/privacidade", "/termos"].map((p) => entry(p)),
     ...games.map((g) => entry(`/jogo/${g.slug}`, g.updatedAt)),
     ...achievementEntries,

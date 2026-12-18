@@ -4,12 +4,15 @@ import { notFound } from "next/navigation";
 import { connection } from "next/server";
 import { Suspense } from "react";
 import { GameCard } from "@/components/game/game-card";
+import { ListLinks } from "@/components/game/list-links";
 import { WithSidebarAd } from "@/components/layout/with-sidebar-ad";
 import { LoginError } from "@/components/login-error";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { challengeFor, monthKey } from "@/content/challenges";
+import { lists } from "@/content/lists";
 import { hasLocale, type Locale } from "@/i18n/config";
 import { getDictionary, type Dictionary } from "@/i18n/dictionaries";
+import { listsText } from "@/i18n/lists";
 import { rankingText } from "@/i18n/ranking";
 import { alternates, localePath } from "@/i18n/urls";
 import { getPublishedGames, pickFeatured } from "@/lib/games/queries";
@@ -58,6 +61,20 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
       <Suspense>
         <Featured lang={lang} dict={dict} />
       </Suspense>
+      <section aria-labelledby="listas" className="mt-10">
+        <div className="flex items-baseline justify-between">
+          <h2 id="listas" className="text-xl font-semibold">
+            {listsText(lang).homeTitle}
+          </h2>
+          <Link
+            href={localePath(lang, "/listas")}
+            className="text-sm hover:underline"
+          >
+            {listsText(lang).allLists}
+          </Link>
+        </div>
+        <ListLinks lists={lists} lang={lang} className="mt-4" />
+      </section>
     </WithSidebarAd>
   );
 }

@@ -2,6 +2,7 @@ import Link from "next/link";
 import { Suspense } from "react";
 import type { Locale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/dictionaries";
+import { listsText } from "@/i18n/lists";
 import { navText } from "@/i18n/nav";
 import { localePath } from "@/i18n/urls";
 import { TrophyMark } from "./trophy-mark";
@@ -21,6 +22,12 @@ export function SiteHeader({ lang, dict }: { lang: Locale; dict: Dictionary }) {
         </Link>
         <nav className="text-muted-foreground flex items-center gap-3 text-sm sm:gap-4">
           {/* No celular ficam só no rodapé, para caber o login. */}
+          <Link
+            href={localePath(lang, "/listas")}
+            className="hidden hover:underline sm:inline"
+          >
+            {listsText(lang).nav}
+          </Link>
           <Link
             href={localePath(lang, "/ranking")}
             className="hidden hover:underline sm:inline"

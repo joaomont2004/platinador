@@ -25,6 +25,9 @@ import {
 import { rarestPercent } from "@/lib/games/stats";
 import { similarGames } from "@/lib/games/similar";
 import { GameCard } from "@/components/game/game-card";
+import { ListLinks } from "@/components/game/list-links";
+import { listsForGame } from "@/content/lists";
+import { listsText } from "@/i18n/lists";
 import { JsonLd } from "@/lib/seo/json-ld";
 import { GuideProgress } from "@/components/game/guide-progress";
 import {
@@ -123,6 +126,8 @@ export default async function GamePage({
     await getPublishedGames().catch(() => []),
     4,
   );
+
+  const inLists = listsForGame(game);
 
   return (
     <WithSidebarAd adLabel={dict.site.ad}>
@@ -247,6 +252,14 @@ export default async function GamePage({
               <GameCard key={g.appId} game={g} lang={locale} dict={dict} />
             ))}
           </div>
+        </section>
+      )}
+      {inLists.length > 0 && (
+        <section aria-labelledby="listas" className="mt-10">
+          <h2 id="listas" className="mb-3 text-xl font-semibold">
+            {listsText(locale).inLists}
+          </h2>
+          <ListLinks lists={inLists} lang={locale} />
         </section>
       )}
       <CommunityGuides guides={communityGuides} dict={dict} />

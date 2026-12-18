@@ -2,6 +2,7 @@ import Link from "next/link";
 import { ConsentPreferencesButton } from "@/components/consent-banner";
 import type { Locale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/dictionaries";
+import { listsText } from "@/i18n/lists";
 import { navText } from "@/i18n/nav";
 import { supportText } from "@/i18n/support";
 import { localePath } from "@/i18n/urls";
@@ -10,6 +11,7 @@ import { publicConfig } from "@/lib/public-config";
 export function SiteFooter({ lang, dict }: { lang: Locale; dict: Dictionary }) {
   const l = dict.site.legal;
   const links = [
+    ["/listas", listsText(lang).nav],
     ["/ranking", navText[lang].ranking],
     ["/ofertas", navText[lang].deals],
     ["/sobre", l.about],

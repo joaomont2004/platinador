@@ -11,12 +11,14 @@ export function NextUp({
   library,
   lang,
   dict,
+  limit = 5,
 }: {
   library: LibraryEntry[];
   lang: Locale;
   dict: Dictionary;
+  limit?: number;
 }) {
-  const list = pickNext(library);
+  const list = pickNext(library, limit);
   if (list.length === 0) return null;
   const t = dict.plat.next;
   return (

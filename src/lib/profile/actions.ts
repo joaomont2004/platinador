@@ -25,7 +25,9 @@ export async function syncNow(form: FormData) {
     console.error("[sync] falhou", err);
     status = "failed";
   }
-  redirect(`/${langOf(form)}/perfil?sync=${status}`);
+  // Da home, volta para a home (o painel mostra a hora do último sync).
+  const back = form.get("from") === "home" ? "" : "/perfil";
+  redirect(`/${langOf(form)}${back}?sync=${status}`);
 }
 
 /** Liga/desliga o perfil público; cria o handle na primeira vez. */

@@ -31,8 +31,6 @@ const pt = {
   },
   home: {
     heading: "Guias de platina para jogos da Steam",
-    intro:
-      "Roadmaps, checklists marcáveis e o seu progresso real puxado da Steam. Em construção.",
     loginError: "Não foi possível entrar com a Steam. Tente de novo.",
   },
   auth: {
@@ -257,6 +255,9 @@ const pt = {
         `Você tem todas as conquistas de ${name}.`,
       shareText: (name: string) => `Platinei ${name} 🏆`,
       sync: "Atualizar no perfil",
+      guestTitle: "Veja quais conquistas você já tem",
+      guestText: (n: number) =>
+        `Entre com a Steam e as ${n} conquistas deste guia se marcam sozinhas com o seu progresso real.`,
     },
     profileShare: (name: string) => `Perfil de ${name} no Platinador`,
     next: {
@@ -304,8 +305,6 @@ const en: Dictionary = {
   },
   home: {
     heading: "100% achievement guides for Steam games",
-    intro:
-      "Roadmaps, trackable checklists and your real progress pulled from Steam. Under construction.",
     loginError: "Could not sign in with Steam. Please try again.",
   },
   auth: {
@@ -529,6 +528,9 @@ const en: Dictionary = {
       platinumText: (name: string) => `You have every achievement in ${name}.`,
       shareText: (name: string) => `I platinumed ${name} 🏆`,
       sync: "Refresh on your profile",
+      guestTitle: "See which achievements you already have",
+      guestText: (n: number) =>
+        `Sign in with Steam and all ${n} achievements in this guide tick themselves off with your real progress.`,
     },
     profileShare: (name: string) => `${name}'s profile on Platinador`,
     next: {

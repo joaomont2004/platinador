@@ -1,5 +1,14 @@
 import "server-only";
-import { and, desc, eq, inArray, isNull, max, sql } from "drizzle-orm";
+import {
+  and,
+  desc,
+  eq,
+  inArray,
+  isNotNull,
+  isNull,
+  max,
+  sql,
+} from "drizzle-orm";
 import { db } from "@/db";
 import {
   achievements,
@@ -137,4 +146,34 @@ export async function getLostPlatinums(userId: string) {
         and count(*) filter (where not ${isNew} and not ${has}) = 0
         and count(*) filter (where ${isNew} and not ${has}) > 0`,
     );
+}
+
+/** Últimas conquistas desbloqueadas nos jogos com guia publicado. */
+export async function getRecentUnlocks(userId: string, limit = 5) {
+  return db
+    .select({
+      achievementId: achievements.id,
+      nameEn: achievements.nameEn,
+      namePt: achievements.namePt,
+      iconUrl: achievements.iconUrl,
+      unlockedAt: userAchievements.unlockedAt,
+      slug: games.slug,
+      gameEn: games.nameEn,
+      gamePt: games.namePt,
+    })
+    .from(userAchievements)
+    .innerJoin(
+      achievements,
+      eq(achievements.id, userAchievements.achievementId),
+    )
+    .innerJoin(games, eq(games.appId, achievements.appId))
+    .where(
+      and(
+        eq(userAchievements.userId, userId),
+        eq(games.status, "published"),
+        isNotNull(userAchievements.unlockedAt),
+      ),
+    )
+    .orderBy(desc(userAchievements.unlockedAt))
+    .limit(limit);
 }

@@ -39,15 +39,24 @@ export function GuideProgress({
     lostText: string;
     lostTextOne: string;
     lostSee: string;
+    /** Chamada para visitantes: entrar e ver o checklist marcado sozinho. */
+    guestTitle: string;
+    guestText: string;
+    signIn: string;
     share: React.ComponentProps<typeof ShareButtons>["labels"];
   };
 }) {
   const [unlocked, setUnlocked] = useState<number | null>(null);
+  const [guest, setGuest] = useState(false);
   const [lost, setLost] = useState<number[]>([]);
   useEffect(() => {
     let cancelled = false;
     loadProgress(appId).then((d) => {
-      if (cancelled || !d.loggedIn) return;
+      if (cancelled) return;
+      if (!d.loggedIn) {
+        setGuest(true);
+        return;
+      }
       const mine = new Set(d.unlocked);
       setUnlocked(achievementIds.filter((id) => mine.has(id)).length);
       setLost(lostPlatinum(achievementIds, newAchievementIds, mine));
@@ -65,6 +74,30 @@ export function GuideProgress({
       labels={labels.share}
     />
   );
+  if (guest && achievementIds.length > 0) {
+    return (
+      <>
+        <div className="border-primary/40 bg-primary/5 mt-4 flex max-w-2xl flex-wrap items-center justify-between gap-3 rounded-lg border p-4">
+          <div className="min-w-0 flex-1">
+            <p className="font-semibold">{labels.guestTitle}</p>
+            <p className="text-muted-foreground mt-1 text-sm">
+              {labels.guestText}
+            </p>
+          </div>
+          {/* Link comum (não <Link>): a rota redireciona para a Steam. */}
+          {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
+          <a
+            href="/auth/steam"
+            rel="nofollow"
+            className="bg-primary text-primary-foreground hover:bg-primary/80 inline-flex h-9 shrink-0 items-center rounded-lg px-4 text-sm font-medium"
+          >
+            {labels.signIn}
+          </a>
+        </div>
+        {share}
+      </>
+    );
+  }
   if (unlocked === null || achievementIds.length === 0) return share;
   const total = achievementIds.length;
   const pct = Math.round((unlocked / total) * 100);

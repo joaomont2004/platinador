@@ -21,6 +21,7 @@ import { PlatinumShelf } from "@/components/profile/platinum-shelf";
 import { ProfileStats } from "@/components/profile/profile-stats";
 import { ShareButtons } from "@/components/share-buttons";
 import { localePath } from "@/i18n/urls";
+import { refreshIfStale } from "@/lib/sync/refresh";
 
 export async function generateMetadata({
   params,
@@ -71,6 +72,8 @@ async function Profile({
     getLostPlatinums(user.id).catch(() => []),
   ]);
   const platinums = await getPlatinums(library, user.id);
+  // Progresso antigo (6 h+) atualiza sozinho depois de responder.
+  refreshIfStale(user.id, state?.steamSyncedAt ?? null);
   const P = dict.profile;
   const flash: Record<string, string> = {
     ok: P.synced,

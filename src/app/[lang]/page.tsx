@@ -3,6 +3,8 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { connection } from "next/server";
 import { Suspense } from "react";
+import { TrackFromQuery } from "@/components/analytics";
+import { HomeHero, HomeHeroSkeleton } from "@/components/home/home-hero";
 import { GameCard } from "@/components/game/game-card";
 import { ListLinks } from "@/components/game/list-links";
 import { WithSidebarAd } from "@/components/layout/with-sidebar-ad";
@@ -12,6 +14,7 @@ import { challengeFor, monthKey } from "@/content/challenges";
 import { lists } from "@/content/lists";
 import { hasLocale, type Locale } from "@/i18n/config";
 import { getDictionary, type Dictionary } from "@/i18n/dictionaries";
+import { homeText } from "@/i18n/home";
 import { listsText } from "@/i18n/lists";
 import { rankingText } from "@/i18n/ranking";
 import { alternates, localePath } from "@/i18n/urls";
@@ -36,12 +39,16 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
       </Suspense>
       <h1 className="text-3xl font-bold tracking-tight">{dict.home.heading}</h1>
       <p className="text-muted-foreground mt-3 max-w-prose">
-        {dict.home.intro}
+        {homeText(lang).intro}
       </p>
+      <TrackFromQuery />
+      <Suspense fallback={<HomeHeroSkeleton />}>
+        <HomeHero lang={lang} dict={dict} />
+      </Suspense>
       <form
         action={localePath(lang, "/jogos")}
         role="search"
-        className="mt-6 flex max-w-md gap-2"
+        className="mt-8 flex max-w-md gap-2"
       >
         <label htmlFor="home-search" className="sr-only">
           {dict.list.search}

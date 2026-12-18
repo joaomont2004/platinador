@@ -57,6 +57,9 @@ export function guideProgressProps({
       lostText: dict.seo.lostText,
       lostTextOne: dict.seo.lostTextOne,
       lostSee: dict.seo.lostSee,
+      guestTitle: dict.plat.progress.guestTitle,
+      guestText: dict.plat.progress.guestText(data.achievements.length),
+      signIn: dict.auth.signIn,
       share: dict.plat.share,
     },
   };

@@ -55,5 +55,5 @@ export async function GET(request: NextRequest) {
       console.error("[sync] falhou no login", err),
     ),
   );
-  return NextResponse.redirect(new URL("/conta?evento=login", appUrl), 303); // o proxy acrescenta o idioma
+  return NextResponse.redirect(new URL("/?evento=login", appUrl), 303); // o proxy acrescenta o idioma
 }

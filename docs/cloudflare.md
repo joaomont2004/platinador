@@ -37,6 +37,7 @@ Não deixe `APP_URL` nem segredos nele.
 
 ## Comandos
 
+- `npm run cf:setup`: cria o KV do cache (se faltar) e grava o id no `wrangler.jsonc`.
 - `npm run cf:build`: gera `.open-next/` (lê o APP_URL do wrangler.jsonc).
 - `npm run cf:deploy`: publica o build atual. Não mexe no banco.
 - `npm run db:migrate`: aplica migrações novas (precisa de `DATABASE_URL` no
@@ -50,8 +51,12 @@ Pré-requisitos: domínio comprado e com DNS na Cloudflare (no Registro.br, troq
 os servidores DNS pelos dois que a Cloudflare mostrar ao adicionar o site).
 Se o domínio não for `platinador.com.br`, troque `vars.APP_URL` no `wrangler.jsonc`.
 
+(Se a pasta ainda for `C:\Windows\System32\platinador`, use ela no `cd`; a
+primeira linha `git checkout` desfaz só a edição antiga do `wrangler.jsonc`.)
+
 ```bat
 cd C:\projetos\platinador
+git checkout -- wrangler.jsonc
 git fetch origin
 git checkout claude/project-thread-dwy1ac
 git pull
@@ -59,14 +64,12 @@ npm install
 npx wrangler login
 ```
 
-Só na primeira vez (o D1 já existe; o KV não). Se perguntar se edita a config, responda N:
+Só na primeira vez (o D1 já existe; o KV não). Este comando cria o KV do cache
+e grava o id no `wrangler.jsonc` sozinho (pode rodar de novo, ele reaproveita):
 
 ```bat
-npx wrangler kv namespace create NEXT_INC_CACHE_KV
+npm run cf:setup
 ```
-
-Cole o `id` mostrado em `wrangler.jsonc`, em `kv_namespaces`:
-`{ "binding": "NEXT_INC_CACHE_KV", "id": "COLE_AQUI" }`.
 
 Segredos (STEAM_API_KEY, DATABASE_URL e SESSION_SECRET já foram cadastrados em
 15/12; repetir só se mudaram). `CRON_SECRET` pode ser o mesmo da Vercel:

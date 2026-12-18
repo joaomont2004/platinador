@@ -30,5 +30,11 @@
     ".next/dev/types/**/*.ts",
     "**/*.mts"
   ],
-  "exclude": ["node_modules", "extension"]
+  "exclude": [
+    "node_modules",
+    "extension",
+    ".open-next",
+    ".wrangler",
+    "cloudflare"
+  ]
 }

@@ -27,6 +27,15 @@ const nextConfig: NextConfig = {
   cacheComponents: true,
   partialPrefetching: true,
   turbopack: {
+    // Build da Cloudflare (scripts/cf-build.mjs): sem Sentry no servidor, para
+    // o Worker caber em 3 MB.
+    resolveAlias:
+      process.env.CF_BUILD === "1"
+        ? {
+            "@/lib/observability/sentry-server":
+              "./src/lib/observability/sentry-server.noop.ts",
+          }
+        : {},
     rules: {
       "*.css": {
         loaders: ["@tailwindcss/turbopack"],

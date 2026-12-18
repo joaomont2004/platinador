@@ -18,12 +18,11 @@ não usa cookies e não pede permissões além de falar com o site do Platinador
 
 ## Trocar o domínio do site
 
-Hoje o site é `https://platinador.vercel.app`. Quando houver domínio próprio, troque em dois lugares:
+Hoje a pasta `extension/` aponta para `https://platinador.vercel.app`. Com domínio próprio, não edite à mão:
 
-- `background.js`: a constante `SITE` no topo.
-- `manifest.json`: o item de `host_permissions` (por exemplo `https://meudominio.com.br/*`).
-
-Depois aumente a `version` no `manifest.json`.
+rode `npm run ext:build`. Ele copia esta pasta para `extension-dist/` trocando o endereço em `background.js` e
+`manifest.json` pelo `APP_URL` do `wrangler.jsonc` (o mesmo do site na Cloudflare). Publique a pasta
+`extension-dist/`. A cada nova publicação, aumente a `version` no `manifest.json`.
 
 ## Publicar
 

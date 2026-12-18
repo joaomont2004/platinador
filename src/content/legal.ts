@@ -10,6 +10,16 @@ export const LEGAL_UPDATED_AT = "2026-12-15";
 export const legalDocs = ["privacidade", "termos", "sobre", "contato"] as const;
 export type LegalDoc = (typeof legalDocs)[number];
 
+// Fornecedores mudam conforme onde o site roda (VERCEL=1 só no build da Vercel).
+const onVercel = Boolean(process.env.VERCEL);
+const HOST = onVercel ? "Vercel" : "Cloudflare";
+const STATS_PT = onVercel
+  ? "\n- **Estatísticas de visita:** contagem anônima de páginas vistas e medições de velocidade (Vercel Web Analytics e Speed Insights), sem cookies e sem identificar você."
+  : "";
+const STATS_EN = onVercel
+  ? "\n- **Visit statistics:** anonymous page view counts and speed measurements (Vercel Web Analytics and Speed Insights), with no cookies and without identifying you."
+  : "";
+
 type Doc = { title: string; description: string; body: string };
 
 const pt: Record<LegalDoc, Doc> = {
@@ -24,8 +34,7 @@ O Platinador ("nós") é um site de guias de conquistas para jogos da Steam. Est
 
 - **Ao entrar com a Steam:** seu SteamID64, nome de exibição e URL do avatar públicos. Nunca recebemos sua senha da Steam: o login acontece no site da Steam (OpenID).
 - **Progresso:** os itens que você marca nos checklists e as conquistas e jogos que a Steam informa como públicos no seu perfil.
-- **Dados técnicos:** endereço IP e informações do navegador, usados apenas para segurança (limite de tentativas) e registros de erro, mantidos por pouco tempo.
-- **Estatísticas de visita:** contagem anônima de páginas vistas e medições de velocidade (Vercel Web Analytics e Speed Insights), sem cookies e sem identificar você.
+- **Dados técnicos:** endereço IP e informações do navegador, usados apenas para segurança (limite de tentativas) e registros de erro, mantidos por pouco tempo.${STATS_PT}
 
 Visitantes sem login não têm conta: o progresso dos checklists fica só no próprio navegador (armazenamento local).
 
@@ -45,7 +54,7 @@ Você pode mudar sua escolha a qualquer momento em "Preferências de cookies", n
 
 ## Compartilhamento
 
-Não vendemos dados. Usamos fornecedores que processam dados em nosso nome: hospedagem (Vercel), banco de dados (Neon) e, com consentimento, Google AdSense. Alguns ficam fora do Brasil; nesses casos a transferência segue as garantias previstas na LGPD.
+Não vendemos dados. Usamos fornecedores que processam dados em nosso nome: hospedagem (${HOST}), banco de dados (Neon) e, com consentimento, Google AdSense. Alguns ficam fora do Brasil; nesses casos a transferência segue as garantias previstas na LGPD.
 
 ## Seus direitos
 
@@ -148,8 +157,7 @@ Platinador ("we") is an achievement guide site for Steam games. This policy expl
 
 - **When you sign in with Steam:** your public SteamID64, display name and avatar URL. We never receive your Steam password: sign-in happens on Steam's site (OpenID).
 - **Progress:** checklist items you tick, plus the achievements and games Steam reports as public on your profile.
-- **Technical data:** IP address and browser information, used only for security (rate limiting) and error logs, kept briefly.
-- **Visit statistics:** anonymous page view counts and speed measurements (Vercel Web Analytics and Speed Insights), with no cookies and without identifying you.
+- **Technical data:** IP address and browser information, used only for security (rate limiting) and error logs, kept briefly.${STATS_EN}
 
 Visitors who don't sign in have no account: checklist progress stays in their own browser (local storage).
 
@@ -169,7 +177,7 @@ You can change your choice at any time under "Cookie preferences" in the footer.
 
 ## Sharing
 
-We don't sell data. We use providers that process data on our behalf: hosting (Vercel), database (Neon) and, with consent, Google AdSense. Some are outside Brazil; such transfers follow the safeguards the LGPD requires.
+We don't sell data. We use providers that process data on our behalf: hosting (${HOST}), database (Neon) and, with consent, Google AdSense. Some are outside Brazil; such transfers follow the safeguards the LGPD requires.
 
 ## Your rights
 

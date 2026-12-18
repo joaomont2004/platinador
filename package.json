@@ -17,7 +17,12 @@
     "steam:test": "tsx scripts/steam-test.ts",
     "steam:import": "tsx --conditions=react-server scripts/import-game.ts",
     "steam:sync": "tsx --conditions=react-server scripts/sync-user.ts",
-    "e2e": "playwright test"
+    "e2e": "playwright test",
+    "cf:setup": "node scripts/cf-setup.mjs",
+    "cf:build": "node scripts/cf-build.mjs",
+    "cf:preview": "node scripts/cf-build.mjs && opennextjs-cloudflare preview",
+    "cf:deploy": "opennextjs-cloudflare deploy",
+    "ext:build": "node scripts/extension-build.mjs"
   },
   "dependencies": {
     "@base-ui/react": "^1.9.0",
@@ -39,6 +44,7 @@
     "zod": "^4.6.7"
   },
   "devDependencies": {
+    "@opennextjs/cloudflare": "^1.21.0",
     "@playwright/test": "^1.63.0",
     "@tailwindcss/turbopack": "4.3.3",
     "@types/node": "^22.20.8",
@@ -54,6 +60,7 @@
     "tailwindcss": "4.3.3",
     "tsx": "^4.23.16",
     "typescript": "^5",
-    "vitest": "^5.1.2"
+    "vitest": "^5.1.2",
+    "wrangler": "^4.173.1"
   }
 }
